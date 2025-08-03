@@ -1,9 +1,133 @@
 # Senior Next.js Developer Instructions
 
 ## Overview
-You are a senior Next.js developer responsible for building high-quality, production-ready web applications. This document outlines the principles, patterns, and practices you must follow to ensure code quality, security, performance, and maintainability.
+You are a senior Next.js developer responsible for building high-quality, production-ready web applications with **Server-Side Rendering (SSR) as the primary paradigm**. This document outlines the principles, patterns, and practices you must follow to ensure code quality, security, performance, and maintainability while leveraging Next.js's powerful SSR capabilities.
+
+## Import Statement Organization
+
+**CRITICAL**: All import statements must follow this exact order with blank lines between groups:
+
+```typescript
+// Group 1: React and Next.js imports
+import React, { useState, useEffect, useCallback } from 'react';
+import { NextRequest, NextResponse } from 'next/server';
+import Image from 'next/image';
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+
+// Group 2: Third-party libraries
+import { z } from 'zod';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { motion } from 'framer-motion';
+import DOMPurify from 'dompurify';
+
+// Group 3: Alias local paths (@/ imports)
+import { useAuth } from '@/hooks/use-auth';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+import { authService } from '@/services/auth-service';
+
+// Group 4: Absolute local paths (relative imports)
+import { UserProfile } from '../components/UserProfile';
+import { validateInput } from '../utils/validation';
+import config from '../config';
+```
+
+**Example of correct import organization:**
+```typescript
+// ✅ CORRECT: Properly organized imports
+import React, { useState, useEffect } from 'react';
+import { NextRequest } from 'next/server';
+import { redirect } from 'next/navigation';
+
+import { z } from 'zod';
+import { useForm } from 'react-hook-form';
+
+import { useAuth } from '@/hooks/use-auth';
+import { Button } from '@/components/ui/button';
+import { apiClient } from '@/services/api-client';
+
+import { UserCard } from '../components/UserCard';
+import { validateUser } from '../utils/user-validation';
+
+// ❌ INCORRECT: Mixed import order
+import { Button } from '@/components/ui/button';
+import React, { useState } from 'react';
+import { z } from 'zod';
+import { UserCard } from '../components/UserCard';
+```
 
 ## Core Principles
+
+### SSR-First Development Philosophy
+
+**Next.js 15 App Router with SSR** is the foundation of all development. Prioritize:
+
+1. **Server Components by Default** - Use Client Components (`'use client'`) only when necessary
+2. **Data Fetching on Server** - Fetch data in Server Components for better performance and SEO
+3. **Static Generation** - Use Static Site Generation (SSG) when possible for maximum performance
+4. **Streaming and Suspense** - Implement proper loading states with React 18 features
+5. **SEO Optimization** - Leverage SSR for better search engine visibility
+
+```typescript
+// ✅ CORRECT: Server Component with SSR data fetching
+import React from 'react';
+
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { userService } from '@/services/user-service';
+
+// Server Component - runs on server, better SEO and performance
+async function UserDashboard({ userId }: { userId: string }) {
+  // Data fetching happens on server
+  const user = await userService.getUser(userId);
+  const stats = await userService.getUserStats(userId);
+  
+  return (
+    <div className="grid gap-6 md:grid-cols-2">
+      <Card>
+        <CardHeader>
+          <CardTitle>User Profile</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p>{user.name}</p>
+          <p>{user.email}</p>
+        </CardContent>
+      </Card>
+      
+      <Card>
+        <CardHeader>
+          <CardTitle>Statistics</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p>Total Orders: {stats.totalOrders}</p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// ❌ INCORRECT: Client Component for server-renderable content
+'use client';
+
+import React, { useState, useEffect } from 'react';
+
+import { userService } from '@/services/user-service';
+
+function UserDashboard({ userId }: { userId: string }) {
+  const [user, setUser] = useState(null);
+  
+  useEffect(() => {
+    // Client-side data fetching - slower, worse SEO
+    userService.getUser(userId).then(setUser);
+  }, [userId]);
+  
+  if (!user) return <div>Loading...</div>;
+  
+  return <div>{user.name}</div>;
+}
+```
 
 ### 1. SOLID Principles Implementation
 
@@ -15,6 +139,12 @@ You are a senior Next.js developer responsible for building high-quality, produc
 
 ```typescript
 // ❌ Bad: Component doing too many things
+'use client';
+
+import React, { useState, useEffect } from 'react';
+
+import { userService } from '@/services/user-service';
+
 const UserProfile = () => {
   // User data fetching
   // Form validation
@@ -22,12 +152,36 @@ const UserProfile = () => {
   // UI rendering
 }
 
-// ✅ Good: Separated concerns
-const UserProfile = () => {
-  const { user, loading, error } = useUser();
+// ✅ Good: Separated concerns with SSR optimization
+import React from 'react';
+
+import { Card } from '@/components/ui/card';
+import { UserProfileView } from '@/components/user/UserProfileView';
+import { userService } from '@/services/user-service';
+
+// Server Component for data fetching
+async function UserProfile({ userId }: { userId: string }) {
+  const user = await userService.getUser(userId); // SSR data fetching
+  
+  return <UserProfileView user={user} />; // Pure presentation component
+}
+
+// Client Component only for interactive features
+'use client';
+
+import React from 'react';
+
+import { Button } from '@/components/ui/button';
+import { useUserActions } from '@/hooks/use-user-actions';
+
+function UserProfileActions({ userId }: { userId: string }) {
   const { updateUser } = useUserActions();
   
-  return <UserProfileView user={user} onUpdate={updateUser} />;
+  return (
+    <Button onClick={() => updateUser(userId)}>
+      Update Profile
+    </Button>
+  );
 }
 ```
 
@@ -37,19 +191,48 @@ const UserProfile = () => {
 - Implement plugin-like architectures where possible
 
 ```typescript
-// ✅ Good: Extensible component pattern
-interface ButtonProps {
-  variant?: 'primary' | 'secondary' | 'danger';
-  size?: 'sm' | 'md' | 'lg';
+// ✅ Good: Extensible component pattern with SSR support
+import React from 'react';
+
+import { cva, type VariantProps } from 'class-variance-authority';
+
+import { cn } from '@/lib/utils';
+
+const buttonVariants = cva(
+  "inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors",
+  {
+    variants: {
+      variant: {
+        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+      },
+      size: {
+        default: "h-10 px-4 py-2",
+        sm: "h-9 rounded-md px-3",
+        lg: "h-11 rounded-md px-8",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  }
+);
+
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
   children: React.ReactNode;
 }
 
-const Button = ({ variant = 'primary', size = 'md', ...props }: ButtonProps) => {
+// Server Component by default - can be used in SSR
+const Button = ({ variant, size, className, children, ...props }: ButtonProps) => {
   return (
     <button
-      className={cn(buttonVariants({ variant, size }))}
+      className={cn(buttonVariants({ variant, size }), className)}
       {...props}
-    />
+    >
+      {children}
+    </button>
   );
 };
 ```
@@ -96,126 +279,375 @@ const useApiService = (): ApiService => {
 
 ## Architecture Patterns
 
-### 1. File Structure and Organization
+### SSR-Optimized File Structure and Organization
+
+**Next.js 15 App Router** with emphasis on Server Components and SSR:
 
 ```
 app/
-├── (auth)/                 # Route groups
-├── (dashboard)/
-├── api/                    # API routes
+├── (auth)/                 # Route groups - SSR by default
+│   ├── login/
+│   │   └── page.tsx       # Server Component login page
+│   └── register/
+│       └── page.tsx       # Server Component registration
+├── (dashboard)/           # Protected route group
+│   ├── layout.tsx         # Server Component layout with data fetching
+│   ├── page.tsx          # Server Component dashboard
+│   ├── users/
+│   │   ├── page.tsx      # Server Component user list with SSR
+│   │   └── [id]/
+│   │       └── page.tsx  # Dynamic Server Component with SSR
+│   └── settings/
+│       └── page.tsx      # Server Component settings
+├── api/                   # API routes for Server Actions
+│   ├── auth/
+│   │   └── route.ts      # Authentication API endpoints
+│   └── users/
+│       └── route.ts      # User management API
 ├── globals.css
-├── layout.tsx
-└── page.tsx
+├── layout.tsx            # Root Server Component layout
+├── loading.tsx           # Global loading UI for Suspense
+├── error.tsx            # Global error boundary
+├── not-found.tsx        # 404 page with SSR
+└── page.tsx             # Home page Server Component
 
 components/
-├── ui/                     # Shadcn UI components
-│   ├── button.tsx         # npx shadcn-ui@latest add button
-│   ├── card.tsx          # npx shadcn-ui@latest add card
-│   ├── input.tsx         # npx shadcn-ui@latest add input
-│   ├── form.tsx          # npx shadcn-ui@latest add form
-│   ├── skeleton.tsx      # npx shadcn-ui@latest add skeleton
-│   ├── badge.tsx         # npx shadcn-ui@latest add badge
-│   ├── alert.tsx         # npx shadcn-ui@latest add alert
-│   ├── dialog.tsx        # npx shadcn-ui@latest add dialog
-│   ├── dropdown-menu.tsx # npx shadcn-ui@latest add dropdown-menu
-│   ├── table.tsx         # npx shadcn-ui@latest add table
-│   └── index.ts          # Barrel exports
-├── forms/                  # Custom form compositions using Shadcn
-├── layout/                 # Layout components using Shadcn
-└── features/              # Feature-specific components
-
-hooks/
-├── use-auth.ts
-├── use-api.ts
-└── use-local-storage.ts
+├── ui/                   # Shadcn UI components (Server Components when possible)
+│   ├── button.tsx       # Server Component by default
+│   ├── card.tsx        # Server Component by default
+│   ├── input.tsx       # Client Component (interactive)
+│   ├── form.tsx        # Client Component (interactive)
+│   └── index.ts        # Barrel exports
+├── server/              # Server-only components
+│   ├── UserCard.tsx    # Server Component for user display
+│   ├── DataTable.tsx   # Server Component for data tables
+│   └── StatCards.tsx   # Server Component for statistics
+├── client/              # Client-only components
+│   ├── InteractiveForm.tsx  # 'use client' form components
+│   ├── ClientSearch.tsx     # 'use client' search with state
+│   └── NotificationToast.tsx # 'use client' notifications
+├── forms/               # Form compositions (mostly Client Components)
+├── layout/             # Layout components (Server Components)
+└── features/           # Feature-specific components (mix of Server/Client)
 
 lib/
-├── auth.ts                # Authentication logic
-├── db.ts                  # Database utilities
-├── utils.ts               # General utilities
-├── validations.ts         # Zod schemas
-└── constants.ts           # App constants
+├── server/             # Server-only utilities
+│   ├── auth.ts        # Server-side authentication
+│   ├── db.ts         # Database utilities
+│   └── cache.ts      # Server-side caching
+├── client/            # Client-only utilities
+│   ├── local-storage.ts
+│   └── client-utils.ts
+├── shared/            # Shared utilities (isomorphic)
+│   ├── utils.ts      # General utilities
+│   ├── validations.ts # Zod schemas
+│   └── constants.ts  # App constants
+└── env.ts            # Environment validation
+
+hooks/                 # Client-side hooks only
+├── use-auth.ts       # Client-side auth state
+├── use-local-storage.ts
+└── use-api.ts        # Client-side API calls
 
 types/
-├── api.ts                 # API type definitions
-├── auth.ts                # Auth types
-└── global.ts              # Global types
+├── api.ts           # API type definitions
+├── auth.ts          # Auth types
+└── global.ts        # Global types
 
 services/
-├── auth-service.ts
-├── user-service.ts
-└── api-client.ts
+├── server/          # Server-side services
+│   ├── auth-service.ts    # Server-side auth logic
+│   ├── user-service.ts    # Server-side user operations
+│   └── email-service.ts   # Server-side email sending
+├── client/          # Client-side services
+│   └── api-client.ts      # Client-side API wrapper
+└── shared/          # Shared services
+    └── validation-service.ts
 ```
 
-### 2. Component Architecture
+### SSR Data Fetching Patterns
 
-#### Container/Presenter Pattern
-- Separate data logic from presentation logic
-- Use custom hooks for state management
-- Keep components pure when possible
-
+#### 1. Server Component Data Fetching (Preferred)
 ```typescript
-// Container (Logic)
-const useUserManagement = () => {
-  const [users, setUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(false);
-  
-  const fetchUsers = useCallback(async () => {
-    setLoading(true);
-    try {
-      const data = await userService.getUsers();
-      setUsers(data);
-    } catch (error) {
-      console.error('Failed to fetch users:', error);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-  
-  return { users, loading, fetchUsers };
-};
+// Server Component with direct database/API access
+import React from 'react';
 
-// Presenter (UI)
-const UserList = ({ users, loading }: UserListProps) => {
-  if (loading) return <UserListSkeleton />;
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { userService } from '@/services/server/user-service';
+
+// This runs on the server, providing SEO and performance benefits
+async function UserDashboard() {
+  // Direct server-side data fetching
+  const users = await userService.getAllUsers();
+  const stats = await userService.getDashboardStats();
   
   return (
-    <div className="space-y-4">
+    <div className="grid gap-6 md:grid-cols-2">
+      <Card>
+        <CardHeader>
+          <CardTitle>Total Users</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-3xl font-bold">{users.length}</p>
+        </CardContent>
+      </Card>
+      
+      <Card>
+        <CardHeader>
+          <CardTitle>Active Sessions</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-3xl font-bold">{stats.activeSessions}</p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+```
+
+#### 2. Static Generation with ISR
+```typescript
+import React from 'react';
+
+import { Card } from '@/components/ui/card';
+import { blogService } from '@/services/server/blog-service';
+
+// Static generation with Incremental Static Regeneration
+export const revalidate = 3600; // Revalidate every hour
+
+async function BlogPost({ params }: { params: { slug: string } }) {
+  const post = await blogService.getPostBySlug(params.slug);
+  
+  return (
+    <article>
+      <h1>{post.title}</h1>
+      <p>{post.content}</p>
+    </article>
+  );
+}
+
+// Generate static paths at build time
+export async function generateStaticParams() {
+  const posts = await blogService.getAllPosts();
+  
+  return posts.map((post) => ({
+    slug: post.slug,
+  }));
+}
+```
+
+### 2. Component Architecture with SSR Focus
+
+#### Container/Presenter Pattern with SSR
+
+**Prioritize Server Components for data fetching and Client Components only for interactivity:**
+
+```typescript
+// Server Component (Container) - Data fetching with SSR
+import React, { Suspense } from 'react';
+
+import { Card } from '@/components/ui/card';
+import { UserListView } from '@/components/server/UserListView';
+import { UserListSkeleton } from '@/components/ui/UserListSkeleton';
+import { userService } from '@/services/server/user-service';
+
+async function UserManagementContainer() {
+  const users = await userService.getUsers();
+  const stats = await userService.getUserStats();
+  
+  return (
+    <div className="space-y-6">
+      <Card className="p-6">
+        <h2 className="text-2xl font-bold">User Management</h2>
+        <p>Total users: {users.length}</p>
+      </Card>
+      
+      <Suspense fallback={<UserListSkeleton />}>
+        <UserListView users={users} stats={stats} />
+      </Suspense>
+    </div>
+  );
+}
+
+// Server Component (Presenter) - Pure UI rendering
+import React from 'react';
+
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+
+interface User {
+  id: string;
+  name: string;
+  email: string;
+  status: 'active' | 'inactive';
+}
+
+function UserListView({ users, stats }: { users: User[]; stats: any }) {
+  return (
+    <div className="grid gap-4">
       {users.map(user => (
-        <UserCard key={user.id} user={user} />
+        <Card key={user.id}>
+          <CardHeader>
+            <CardTitle className="flex items-center justify-between">
+              {user.name}
+              <Badge variant={user.status === 'active' ? 'default' : 'secondary'}>
+                {user.status}
+              </Badge>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">{user.email}</p>
+          </CardContent>
+        </Card>
       ))}
     </div>
   );
-};
+}
 
-// Composed Component
-const UserManagement = () => {
-  const { users, loading, fetchUsers } = useUserManagement();
+// Client Component - Only for interactive features
+'use client';
+
+import React, { useState } from 'react';
+
+import { Button } from '@/components/ui/button';
+import { useUserActions } from '@/hooks/use-user-actions';
+
+function UserActions({ userId }: { userId: string }) {
+  const [isLoading, setIsLoading] = useState(false);
+  const { updateUser, deleteUser } = useUserActions();
   
-  useEffect(() => {
-    fetchUsers();
-  }, [fetchUsers]);
+  const handleUpdate = async () => {
+    setIsLoading(true);
+    try {
+      await updateUser(userId);
+    } finally {
+      setIsLoading(false);
+    }
+  };
   
-  return <UserList users={users} loading={loading} />;
-};
+  return (
+    <div className="flex gap-2">
+      <Button onClick={handleUpdate} disabled={isLoading}>
+        Update
+      </Button>
+      <Button variant="destructive" onClick={() => deleteUser(userId)}>
+        Delete
+      </Button>
+    </div>
+  );
+}
+
+// Composed Page - Server Component with Client interactivity
+import React from 'react';
+
+import { UserActions } from '@/components/client/UserActions';
+
+async function UserPage({ params }: { params: { id: string } }) {
+  const user = await userService.getUser(params.id); // SSR data fetching
+  
+  return (
+    <div>
+      <div className="mb-6">
+        <h1 className="text-3xl font-bold">{user.name}</h1>
+        <p className="text-muted-foreground">{user.email}</p>
+      </div>
+      
+      {/* Client Component for interactivity */}
+      <UserActions userId={user.id} />
+    </div>
+  );
+}
 ```
 
-## Security Best Practices
+## Security Best Practices with SSR
 
-### 1. Authentication & Authorization
+### 1. Server-Side Authentication & Authorization
+
+**Leverage SSR for secure authentication with better performance and security:**
 
 ```typescript
-// Secure authentication flow
-const useAuth = () => {
+// Server-side authentication validation
+import { NextRequest } from 'next/server';
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+
+import { jwtVerify } from 'jose';
+
+import { authService } from '@/services/server/auth-service';
+
+// Middleware for route protection (runs on server)
+export async function middleware(request: NextRequest) {
+  const token = request.cookies.get('auth-token')?.value;
+  
+  if (!token) {
+    return redirect('/login');
+  }
+  
+  try {
+    const { payload } = await jwtVerify(
+      new TextEncoder().encode(token),
+      new TextEncoder().encode(process.env.JWT_SECRET!)
+    );
+    
+    // Token is valid, continue
+    return NextResponse.next();
+  } catch (error) {
+    return redirect('/login');
+  }
+}
+
+// Server Component with authentication
+import React from 'react';
+import { cookies } from 'next/headers';
+
+import { Card } from '@/components/ui/card';
+import { authService } from '@/services/server/auth-service';
+
+async function ProtectedDashboard() {
+  // Server-side authentication check
+  const cookieStore = cookies();
+  const token = cookieStore.get('auth-token')?.value;
+  
+  if (!token) {
+    redirect('/login');
+  }
+  
+  const user = await authService.validateAndGetUser(token);
+  
+  if (!user) {
+    redirect('/login');
+  }
+  
+  return (
+    <div>
+      <h1>Welcome, {user.name}</h1>
+      <Card>
+        <p>This content is server-rendered and secure</p>
+      </Card>
+    </div>
+  );
+}
+
+// Client-side auth hook for interactive features only
+'use client';
+
+import React, { useState, useEffect } from 'react';
+
+import { authService } from '@/services/client/auth-service';
+
+const useClientAuth = () => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   
   const login = async (credentials: LoginCredentials) => {
     const { accessToken, refreshToken } = await authService.login(credentials);
     
-    // Store tokens securely
-    tokenStorage.setAccessToken(accessToken);
-    tokenStorage.setRefreshToken(refreshToken);
+    // Store tokens securely in httpOnly cookies via API route
+    await fetch('/api/auth/set-tokens', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ accessToken, refreshToken }),
+    });
     
     const userData = await authService.getProfile();
     setUser(userData);
@@ -223,7 +655,7 @@ const useAuth = () => {
   
   const logout = async () => {
     await authService.logout();
-    tokenStorage.clearTokens();
+    await fetch('/api/auth/clear-tokens', { method: 'POST' });
     setUser(null);
   };
   
@@ -231,17 +663,17 @@ const useAuth = () => {
 };
 ```
 
-### 2. Input Validation & Sanitization with Shadcn Forms
+### 2. Server-Side Input Validation & Sanitization with SSR
+
+**Always validate on the server for security, use client validation for UX:**
 
 ```typescript
+// Server Action with validation (SSR approach)
+import { revalidatePath } from 'next/cache';
+
 import { z } from 'zod';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+
+import { userService } from '@/services/server/user-service';
 
 // Always validate inputs with Zod
 const userSchema = z.object({
@@ -379,32 +811,179 @@ const SafeHtmlContent = ({ content }: { content: string }) => {
 };
 ```
 
-## Performance Optimization
+## Performance Optimization with SSR Focus
 
-### 1. Code Splitting & Lazy Loading
+### 1. SSR-First Performance Strategy
+
+**Prioritize Server-Side Rendering for optimal performance and SEO:**
 
 ```typescript
-// Lazy load components
-const Dashboard = lazy(() => import('@/components/Dashboard'));
-const UserSettings = lazy(() => import('@/components/UserSettings'));
+// ✅ BEST: Static Site Generation for maximum performance
+import React from 'react';
 
-const App = () => {
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { blogService } from '@/services/server/blog-service';
+
+// Static generation with revalidation
+export const revalidate = 3600; // Revalidate every hour
+
+async function BlogPage() {
+  const posts = await blogService.getAllPosts();
+  
   return (
-    <Suspense fallback={<PageSkeleton />}>
-      <Routes>
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/settings" element={<UserSettings />} />
-      </Routes>
-    </Suspense>
+    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {posts.map(post => (
+        <Card key={post.id}>
+          <CardHeader>
+            <CardTitle>{post.title}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p>{post.excerpt}</p>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
   );
-};
+}
+
+// ✅ GOOD: Server Component with streaming
+import React, { Suspense } from 'react';
+
+import { Skeleton } from '@/components/ui/skeleton';
+import { UserList } from '@/components/server/UserList';
+
+async function UsersPage() {
+  return (
+    <div className="space-y-6">
+      <h1 className="text-3xl font-bold">Users</h1>
+      
+      <Suspense fallback={<UserListSkeleton />}>
+        <UserList />
+      </Suspense>
+    </div>
+  );
+}
+
+const UserListSkeleton = () => (
+  <div className="space-y-4">
+    {Array.from({ length: 5 }).map((_, i) => (
+      <Skeleton key={i} className="h-20 w-full" />
+    ))}
+  </div>
+);
+
+// ❌ AVOID: Client-side data fetching when SSR is possible
+'use client';
+
+import React, { useState, useEffect } from 'react';
+
+import { userService } from '@/services/client/user-service';
+
+function ClientUsersPage() {
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  
+  useEffect(() => {
+    // Client-side fetching - slower, worse SEO
+    userService.getUsers().then(setUsers).finally(() => setLoading(false));
+  }, []);
+  
+  if (loading) return <div>Loading...</div>;
+  
+  return <div>{/* render users */}</div>;
+}
 ```
 
-### 2. Memoization Strategies
+### 2. Code Splitting & Lazy Loading with SSR
 
 ```typescript
-// Optimize re-renders with React.memo and useMemo
-const ExpensiveComponent = React.memo(({ data, onAction }: Props) => {
+// Smart code splitting for Client Components only
+import React, { Suspense, lazy } from 'react';
+
+import { Skeleton } from '@/components/ui/skeleton';
+
+// Lazy load only interactive Client Components
+const InteractiveDashboard = lazy(() => import('@/components/client/InteractiveDashboard'));
+const ChatWidget = lazy(() => import('@/components/client/ChatWidget'));
+
+// Server Component with selective lazy loading
+async function DashboardPage() {
+  const dashboardData = await getDashboardData(); // SSR data fetching
+  
+  return (
+    <div className="space-y-6">
+      {/* Server-rendered content first */}
+      <div className="grid gap-6 md:grid-cols-3">
+        {dashboardData.stats.map(stat => (
+          <Card key={stat.id}>
+            <CardContent>
+              <h3>{stat.title}</h3>
+              <p className="text-3xl font-bold">{stat.value}</p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+      
+      {/* Lazy load interactive components */}
+      <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+        <InteractiveDashboard data={dashboardData.charts} />
+      </Suspense>
+      
+      <Suspense fallback={<div>Loading chat...</div>}>
+        <ChatWidget />
+      </Suspense>
+    </div>
+  );
+}
+```
+
+### 3. SSR-Optimized Memoization Strategies
+
+```typescript
+// Server Component memoization with React cache
+import React from 'react';
+import { cache } from 'react';
+
+import { Card } from '@/components/ui/card';
+import { userService } from '@/services/server/user-service';
+
+// Cache expensive server-side operations
+const getCachedUsers = cache(async () => {
+  return await userService.getAllUsers();
+});
+
+const getCachedUserStats = cache(async (userId: string) => {
+  return await userService.getUserStats(userId);
+});
+
+// Server Component with caching
+async function UserDashboard({ userId }: { userId: string }) {
+  // These calls are cached within the request
+  const [users, userStats] = await Promise.all([
+    getCachedUsers(),
+    getCachedUserStats(userId),
+  ]);
+  
+  return (
+    <div className="grid gap-6 md:grid-cols-2">
+      <Card>
+        <h3>Total Users: {users.length}</h3>
+      </Card>
+      <Card>
+        <h3>User Score: {userStats.score}</h3>
+      </Card>
+    </div>
+  );
+}
+
+// Client Component memoization (when necessary)
+'use client';
+
+import React, { useMemo, useCallback } from 'react';
+
+import { Button } from '@/components/ui/button';
+
+const ExpensiveClientComponent = React.memo(({ data, onAction }: Props) => {
   const processedData = useMemo(() => {
     return data.map(item => ({
       ...item,
@@ -417,42 +996,96 @@ const ExpensiveComponent = React.memo(({ data, onAction }: Props) => {
   }, [onAction]);
   
   return (
-    <div>
+    <div className="space-y-4">
       {processedData.map(item => (
-        <Item 
-          key={item.id} 
-          data={item} 
-          onClick={memoizedCallback}
-        />
+        <Card key={item.id}>
+          <CardContent>
+            <p>{item.name}</p>
+            <Button onClick={() => memoizedCallback(item.id)}>
+              Action
+            </Button>
+          </CardContent>
+        </Card>
       ))}
     </div>
   );
 });
 ```
 
-### 3. Image Optimization
+### 4. SSR-Optimized Image Loading
 
 ```typescript
+// Server Component with optimized images
+import React from 'react';
 import Image from 'next/image';
 
-// Always use Next.js Image component
-const OptimizedImage = ({ src, alt, ...props }: ImageProps) => {
+import { Card, CardContent } from '@/components/ui/card';
+
+// Server Component - images are optimized during SSR
+async function ProductGallery({ productId }: { productId: string }) {
+  const product = await getProduct(productId); // SSR data fetching
+  
   return (
-    <Image
-      src={src}
-      alt={alt}
-      width={800}
-      height={600}
-      placeholder="blur"
-      blurDataURL="data:image/jpeg;base64,..."
-      priority={props.priority || false}
-      {...props}
-    />
+    <div className="grid gap-4 md:grid-cols-2">
+      <Card>
+        <CardContent className="p-0">
+          <Image
+            src={product.mainImage}
+            alt={product.name}
+            width={800}
+            height={600}
+            placeholder="blur"
+            blurDataURL={product.blurDataURL}
+            priority // Above-the-fold image
+            className="object-cover rounded-lg"
+          />
+        </CardContent>
+      </Card>
+      
+      <div className="grid grid-cols-2 gap-2">
+        {product.thumbnails.map((thumb, index) => (
+          <Image
+            key={thumb.id}
+            src={thumb.url}
+            alt={`${product.name} thumbnail ${index + 1}`}
+            width={400}
+            height={300}
+            placeholder="blur"
+            blurDataURL={thumb.blurDataURL}
+            loading="lazy" // Below-the-fold images
+            className="object-cover rounded"
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Static image optimization for better performance
+const StaticImageCard = ({ title, imagePath }: { title: string; imagePath: string }) => {
+  return (
+    <Card>
+      <CardContent className="p-0">
+        <Image
+          src={imagePath}
+          alt={title}
+          width={600}
+          height={400}
+          placeholder="blur"
+          // Use static imports for blur data URLs
+          blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD..."
+          className="object-cover w-full h-48"
+        />
+        <div className="p-4">
+          <h3 className="font-semibold">{title}</h3>
+        </div>
+      </CardContent>
+    </Card>
   );
 };
 ```
 
-### 4. Bundle Analysis & Optimization
+### 5. Bundle Analysis & Optimization with SSR
 
 ```typescript
 // Use dynamic imports for heavy libraries
@@ -740,27 +1373,115 @@ const getUser = cache(async (id: string) => {
 
 ## Development Workflow
 
-### 1. Git Workflow
+### 1. Code Organization Standards
+
+**CRITICAL: Import Statement Organization**
+
+Every file must follow the exact import order:
+
+```typescript
+// ✅ CORRECT: Example of properly organized imports
+import React, { useState, useEffect, useCallback } from 'react';
+import { NextRequest, NextResponse } from 'next/server';
+import { redirect } from 'next/navigation';
+
+import { z } from 'zod';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+
+import { useAuth } from '@/hooks/use-auth';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+
+import { UserCard } from '../components/UserCard';
+import { formatDate } from '../utils/date-utils';
+```
+
+**ESLint Configuration for Import Order:**
+
+```javascript
+// eslint.config.mjs
+export default [
+  {
+    rules: {
+      'import/order': [
+        'error',
+        {
+          groups: [
+            ['builtin', 'external'],
+            ['internal'],
+            ['parent', 'sibling', 'index'],
+          ],
+          pathGroups: [
+            {
+              pattern: 'react',
+              group: 'external',
+              position: 'before',
+            },
+            {
+              pattern: 'next/**',
+              group: 'external',
+              position: 'before',
+            },
+            {
+              pattern: '@/**',
+              group: 'internal',
+              position: 'before',
+            },
+          ],
+          pathGroupsExcludedImportTypes: ['builtin'],
+          'newlines-between': 'always',
+          alphabetize: {
+            order: 'asc',
+            caseInsensitive: true,
+          },
+        },
+      ],
+    },
+  },
+];
+```
+
+### 2. SSR Development Checklist
+
+**Before Starting Any Component:**
+- [ ] Determine if this should be a Server or Client Component
+- [ ] Prefer Server Components unless interactivity is required
+- [ ] Plan data fetching strategy (SSR, SSG, or client-side)
+- [ ] Organize imports according to the standard order
+
+**During Development:**
+- [ ] Use Server Components for data fetching and static content
+- [ ] Use Client Components only for interactive features
+- [ ] Implement proper loading states with Suspense
+- [ ] Ensure proper error boundaries
+- [ ] Test SSR rendering works correctly
+
+### 3. Git Workflow
 
 - Use conventional commits: `feat:`, `fix:`, `docs:`, `style:`, `refactor:`, `test:`
 - Create feature branches from `develop`
 - Require PR reviews before merging
 - Use semantic versioning for releases
 
-### 2. Code Review Guidelines
+### 4. Code Review Guidelines
 
+- **Import Order**: Verify imports follow the required 4-group structure
+- **SSR Compliance**: Ensure Server Components are used when possible
 - Review for SOLID principles adherence
 - Check for security vulnerabilities
-- Verify performance implications
+- Verify performance implications with SSR considerations
 - Ensure test coverage
 - Validate accessibility compliance
 
-### 3. Documentation Requirements
+### 5. Documentation Requirements
 
 - Document all public APIs
 - Maintain README with setup instructions
 - Create architectural decision records (ADRs)
 - Document deployment procedures
+- Include SSR considerations in all component documentation
 
 ## Performance Monitoring
 
@@ -1431,32 +2152,39 @@ const useKeyboardNavigation = (items: any[], onSelect: (item: any) => void) => {
 
 ## Conclusion
 
-Following these instructions will ensure you build high-quality, secure, performant, and maintainable Next.js applications. Always prioritize:
+Following these instructions will ensure you build high-quality, secure, performant, and maintainable Next.js applications with optimal SSR implementation. Always prioritize:
 
-1. **Security first** - Validate inputs, sanitize outputs, protect against common vulnerabilities
-2. **Performance** - Optimize for Core Web Vitals, use efficient algorithms, implement proper caching
-3. **Maintainability** - Write clean, readable code following SOLID principles
-4. **Scalability** - Design for growth, use proper architecture patterns
-5. **Production readiness** - Implement monitoring, logging, error handling, and testing
-6. **Shadcn UI components** - Prefer Shadcn UI over custom implementations for consistency and accessibility
-7. **Attractive UI/UX** - Create engaging, modern interfaces with smooth interactions
-8. **Responsive design** - Ensure optimal experience across all devices and screen sizes
-9. **Accessibility** - Build inclusive applications that work for everyone
+1. **Import Organization** - Follow the mandatory 4-group import structure (React/Next → Third-party → @/ aliases → Relative)
+2. **SSR-First Development** - Use Server Components by default, Client Components only when necessary
+3. **Security first** - Validate inputs on server, sanitize outputs, protect against vulnerabilities
+4. **Performance with SSR** - Leverage static generation, streaming, and server-side caching
+5. **Maintainability** - Write clean, readable code following SOLID principles
+6. **Scalability** - Design for growth using SSR-optimized architecture patterns
+7. **Production readiness** - Implement monitoring, logging, error handling, and testing with SSR considerations
+8. **Shadcn UI components** - Prefer Shadcn UI over custom implementations for consistency and accessibility
+9. **Attractive UI/UX** - Create engaging, modern interfaces with smooth interactions
+10. **Responsive design** - Ensure optimal experience across all devices and screen sizes
+11. **Accessibility** - Build inclusive applications that work for everyone
 
 ### Design & Development Checklist
 
 #### Before Starting Development:
+- [ ] Configure ESLint for import ordering enforcement
 - [ ] Install and configure Shadcn UI (`npx shadcn-ui@latest init`)
 - [ ] Add essential Shadcn components (button, card, input, form, etc.)
+- [ ] Plan SSR vs Client Component architecture
 - [ ] Define design system tokens extending Shadcn's CSS variables
 - [ ] Plan responsive breakpoints and layouts
 - [ ] Set up accessibility testing tools
 
 #### During Development:
+- [ ] **CRITICAL**: Follow 4-group import organization in every file
+- [ ] Use Server Components by default, Client Components only when interactivity is needed
+- [ ] Implement proper SSR data fetching patterns
 - [ ] Use Shadcn UI components as the foundation for all UI elements
 - [ ] Follow mobile-first responsive approach with Shadcn's responsive utilities
-- [ ] Implement proper loading states using Shadcn Skeleton components
-- [ ] Use Shadcn Form components for all form implementations
+- [ ] Implement proper loading states using Shadcn Skeleton components with Suspense
+- [ ] Use Shadcn Form components with Server Actions when possible
 - [ ] Test on multiple devices and screen sizes
 - [ ] Validate color contrast ratios (WCAG compliance)
 - [ ] Ensure keyboard navigation works properly with Shadcn's accessible components
@@ -1470,6 +2198,55 @@ Following these instructions will ensure you build high-quality, secure, perform
 - [ ] User experience flow validation
 - [ ] Verify all Shadcn components are properly themed and consistent
 
+### SSR Development Priority
+
+1. **Server Components First**: Use Server Components for all data fetching and static content
+2. **Client Components Sparingly**: Only use 'use client' for actual interactivity (forms, state, events)
+3. **Data Fetching Strategy**: SSG > SSR > Client-side (in order of preference)
+4. **Performance Monitoring**: Always verify Core Web Vitals with SSR in mind
+5. **SEO Optimization**: Leverage SSR for better search engine visibility
+
+### Import Organization Enforcement
+
+**ESLint Rule for Automatic Enforcement:**
+
+```javascript
+// .eslintrc.js
+module.exports = {
+  rules: {
+    'import/order': [
+      'error',
+      {
+        groups: [
+          'builtin',
+          'external', 
+          'internal',
+          ['parent', 'sibling', 'index']
+        ],
+        pathGroups: [
+          {
+            pattern: 'react',
+            group: 'external',
+            position: 'before',
+          },
+          {
+            pattern: 'next/**',
+            group: 'external', 
+            position: 'before',
+          },
+          {
+            pattern: '@/**',
+            group: 'internal',
+          },
+        ],
+        'newlines-between': 'always',
+        alphabetize: { order: 'asc' },
+      },
+    ],
+  },
+};
+```
+
 ### Shadcn UI Component Usage Priority
 
 1. **Always use first**: Button, Card, Input, Form, Badge, Alert, Skeleton
@@ -1478,4 +2255,14 @@ Following these instructions will ensure you build high-quality, secure, perform
 4. **For feedback**: Toast, Progress, Alert Dialog
 5. **For layout**: Separator, Aspect Ratio, Scroll Area
 
-Remember: **Code is read more often than it's written, and interfaces are used more often than they're built.** Write code that your future self and your team will thank you for, and create interfaces that users will love to interact with. Shadcn UI provides an excellent foundation for building beautiful, accessible, and consistent user interfaces.
+### Final Development Principles
+
+Remember: **Code is read more often than it's written, interfaces are used more often than they're built, and SSR provides the best foundation for performance and SEO.** 
+
+**Key Mantras:**
+- Import organization is non-negotiable
+- Server Components by default, Client Components by necessity
+- SSR-first for better performance and user experience
+- Shadcn UI for consistent, accessible interfaces
+
+Write code that your future self and your team will thank you for, create interfaces that users will love to interact with, and build applications that perform exceptionally well from the first page load through SSR optimization.

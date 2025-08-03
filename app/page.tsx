@@ -1,7 +1,6 @@
+import { redirect } from 'next/navigation';
+
 export default function Home() {
-  return (
-    <main>
-      <span>Home</span>
-    </main>
-  );
+  // Redirect to welcome page
+  redirect('/welcome');
 }
