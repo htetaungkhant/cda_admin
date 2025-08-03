@@ -1,6 +1,6 @@
-import { tokenStorage } from '@/lib/token-storage';
-import { API_ENDPOINTS } from '@/lib/constants';
+import { tokenStorage } from '@/lib/client/token-storage';
 import { env } from '@/lib/env';
+import { API_ENDPOINTS } from '@/lib/shared/constants';
 import type { 
   LoginCredentials, 
   LoginResponse, 

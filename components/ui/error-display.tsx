@@ -5,7 +5,7 @@ import React from 'react';
 import { AlertCircle, X } from 'lucide-react';
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/shared/utils';
 
 interface ErrorDisplayProps {
   error: string | null;
