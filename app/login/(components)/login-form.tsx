@@ -182,7 +182,7 @@ export function LoginForm() {
             <div className="text-center">
               <p className="text-sm text-gray-600">
                 Forgot your password?{' '}
-                <a href="#" className="font-medium text-blue-600 hover:text-blue-500">
+                <a href="tel:+66815537643" className="font-medium text-blue-600 hover:text-blue-500">
                   Contact administrator
                 </a>
               </p>
@@ -192,7 +192,7 @@ export function LoginForm() {
 
         <div className="text-center">
           <p className="text-xs text-gray-500">
-            &copy; 2024 Cambridge Driving Academy. All rights reserved.
+            &copy; 2025 Cambridge Driving Academy. All rights reserved.
           </p>
         </div>
       </div>
