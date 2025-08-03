@@ -1,4 +1,3 @@
-import { apiClient, AppError } from './api-client';
 import { tokenStorage } from '@/lib/token-storage';
 import type { 
   LoginCredentials, 
@@ -7,6 +6,8 @@ import type {
   RefreshTokenRequest,
   RefreshTokenResponse 
 } from '@/types/auth';
+
+import { apiClient, AppError } from './api-client';
 
 class AuthService {
   async login(credentials: LoginCredentials): Promise<LoginResponse> {

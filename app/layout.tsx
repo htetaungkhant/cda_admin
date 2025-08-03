@@ -1,6 +1,9 @@
-import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+
+import type { Metadata } from "next";
+
 import { AuthProvider } from "@/hooks/use-auth";
+
 import "./globals.css";
 
 const geistSans = Geist({

@@ -1,9 +1,24 @@
 #!/bin/bash
 
 # Validation script for CDA Admin Panel
-# This script checks if all components are properly set up
+# This script checks if all components are properly set up and follow development standards
 
 echo "🔍 Validating CDA Admin Panel setup..."
+
+# Check import organization
+echo "📦 Checking import organization..."
+echo "Running ESLint to check import order compliance..."
+
+if npm run lint:imports; then
+    echo "✅ Import organization check passed"
+else
+    echo "❌ Import organization issues found. Please run 'npm run lint:fix' to auto-fix."
+    echo "📋 Remember: Import order must be:"
+    echo "   1. React/Next.js imports"
+    echo "   2. Third-party libraries"
+    echo "   3. @/ alias imports"
+    echo "   4. Relative imports"
+fi
 
 # Check if required files exist
 echo "📁 Checking file structure..."

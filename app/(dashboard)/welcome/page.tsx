@@ -1,8 +1,9 @@
 'use client';
 
 import React from 'react';
-import { useAuth } from '@/hooks/use-auth';
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useAuth } from '@/hooks/use-auth';
 
 export default function WelcomePage() {
   const { user } = useAuth();

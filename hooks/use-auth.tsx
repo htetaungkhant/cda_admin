@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, createContext, useContext } from 'react';
-import { authService } from '@/services/auth-service';
+
 import { AppError } from '@/services/api-client';
+import { authService } from '@/services/auth-service';
 import type { AuthState, LoginCredentials } from '@/types/auth';
 
 // Auth Context

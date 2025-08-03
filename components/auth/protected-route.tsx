@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useEffect } from 'react';
+
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/hooks/use-auth';
+
 import { Card, CardContent } from '@/components/ui/card';
+import { useAuth } from '@/hooks/use-auth';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;

@@ -1,3 +1,5 @@
+import React from 'react';
+
 import { ProtectedRoute } from '@/components/auth/protected-route';
 import { Header } from '@/components/header';
 

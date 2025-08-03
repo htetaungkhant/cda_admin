@@ -2,15 +2,39 @@
 
 Cambridge Driving Academy Admin Panel built with Next.js 15, TypeScript, and Shadcn UI.
 
+## 🚨 Development Standards
+
+**CRITICAL: This project follows strict development standards outlined in [DEVELOPER_INSTRUCTIONS.md](./DEVELOPER_INSTRUCTIONS.md).**
+
+### Import Organization (Mandatory)
+All files must follow the exact 4-group import structure:
+1. **React/Next.js imports**
+2. **Third-party libraries** 
+3. **@/ alias imports** (alphabetically sorted)
+4. **Relative imports**
+
+### SSR-First Development
+- Use **Server Components by default**
+- Use **Client Components** (`'use client'`) only when necessary for interactivity
+- Prioritize **SSR/SSG** for better performance and SEO
+- Follow Next.js 15 App Router best practices
+
+### Code Quality
+- ESLint enforces import ordering automatically
+- All components must follow SOLID principles
+- TypeScript strict mode enabled
+- Comprehensive error handling required
+
 ## Features
 
 - 🔐 **Secure Authentication** - JWT-based authentication with refresh tokens
 - 🎨 **Modern UI** - Built with Shadcn UI components and Tailwind CSS
 - 🔒 **Protected Routes** - Automatic redirection for unauthenticated users
 - 📱 **Responsive Design** - Mobile-first approach with beautiful design
-- ⚡ **Performance Optimized** - Built with Next.js 15 and React 19
+- ⚡ **Performance Optimized** - Built with Next.js 15 SSR and React 19
 - 🛡️ **Type Safe** - Full TypeScript support with Zod validation
 - 🎯 **SOLID Principles** - Clean architecture following best practices
+- 🚀 **SSR-First** - Server-Side Rendering for optimal performance
 
 ## Getting Started
 

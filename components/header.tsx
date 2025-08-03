@@ -1,10 +1,13 @@
 'use client';
 
 import React from 'react';
+
 import Image from 'next/image';
-import { useAuth } from '@/hooks/use-auth';
-import { Button } from '@/components/ui/button';
+
 import { LogOut, User } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import { useAuth } from '@/hooks/use-auth';
 
 export function Header() {
   const { user, logout, loading } = useAuth();

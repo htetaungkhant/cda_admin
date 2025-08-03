@@ -1,5 +1,6 @@
-import { TOKEN_STORAGE_KEYS } from './constants';
 import type { User } from '@/types/auth';
+
+import { TOKEN_STORAGE_KEYS } from './constants';
 
 class TokenStorage {
   private isClient = typeof window !== 'undefined';
