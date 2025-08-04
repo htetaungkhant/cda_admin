@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback, createContext, useContext, use
 
 import { AUTH_CONFIG } from '@/lib/shared/constants';
 import { AppError } from '@/services/client/api-client';
-import { authService } from '@/services/client/auth-service';
+import { authService } from '@/services/shared/auth-service';
 import type { AuthState, LoginCredentials } from '@/types/auth';
 
 // Auth Context

@@ -1,25 +1,13 @@
 import { tokenStorage } from '@/lib/client/token-storage';
 import { env } from '@/lib/env';
 import { API_ENDPOINTS } from '@/lib/shared/constants';
+import type { ValidationError, ErrorResponse } from '@/types/api';
 import type { 
   LoginCredentials, 
   LoginResponse, 
   RefreshTokenRequest, 
   RefreshTokenResponse 
 } from '@/types/auth';
-
-// Type for validation error responses
-interface ValidationError {
-  field?: string;
-  message: string;
-}
-
-interface ErrorResponse {
-  error?: string;
-  message?: string;
-  detail?: string;
-  errors?: ValidationError[];
-}
 
 export class AppError extends Error {
   constructor(
@@ -58,7 +46,7 @@ class ApiClient {
     if (!shouldSkipRefresh && accessToken) {
       try {
         // Check if token needs refresh - import dynamically to avoid circular dependency
-        const { authService } = await import('./auth-service');
+        const { authService } = await import('../shared/auth-service');
         accessToken = await authService.ensureValidToken();
       } catch {
         // If token refresh fails, continue with existing token

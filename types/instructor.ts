@@ -1,0 +1,17 @@
+export interface InstructorImage {
+  id: string;
+  image: string;
+  thumbnail: string;
+}
+
+export interface Instructor {
+  id: string;
+  image: InstructorImage;
+  name: string;
+  drivingMode: 'manual' | 'automatic';
+  description: string;
+  link: string;
+  noOfBookings: number;
+  createdAt: string;
+  updatedAt: string;
+}

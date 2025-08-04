@@ -6,7 +6,7 @@ import { Clock, RefreshCw, AlertTriangle } from 'lucide-react';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { AUTH_CONFIG } from '@/lib/shared/constants';
-import { authService } from '@/services/client/auth-service';
+import { authService } from '@/services/shared/auth-service';
 
 interface TokenStatus {
   timeUntilExpiry: number | null;

@@ -8,7 +8,7 @@ import type {
   RefreshTokenResponse 
 } from '@/types/auth';
 
-import { apiClient, AppError } from './api-client';
+import { apiClient, AppError } from '../client/api-client';
 
 class AuthService {
   // Helper method to set cookies from client-side

@@ -2,12 +2,7 @@ import React from "react";
 
 import { TokenMonitor } from "@/components/client/token-monitor";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-
-interface User {
-  username: string;
-  email: string;
-  updatedAt?: string;
-}
+import type { User } from "@/types/auth";
 
 interface ServerWelcomeContentProps {
   user: User | null;

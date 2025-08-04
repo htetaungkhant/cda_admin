@@ -3,6 +3,83 @@
 ## Overview
 You are a senior Next.js developer responsible for building high-quality, production-ready web applications with **Server-Side Rendering (SSR) as the primary paradigm**. This document outlines the principles, patterns, and practices you must follow to ensure code quality, security, performance, and maintainability while leveraging Next.js's powerful SSR capabilities.
 
+## CRITICAL: Codebase Analysis Before Development
+
+**MANDATORY: Always check the existing codebase before creating new components, utilities, or services.**
+
+### Pre-Development Checklist
+
+Before writing any new code, you MUST:
+
+1. **Search for Existing Implementations**
+   - Use semantic search to find similar components or utilities
+   - Check if the functionality already exists in a different form
+   - Look for reusable patterns that can be extended
+
+2. **Analyze Current Architecture**
+   - Review the file structure and organization patterns
+   - Understand naming conventions used in the project
+   - Check how similar features are implemented
+
+3. **Check Type Definitions**
+   - Review `types/` folder for existing shared types
+   - Ensure new types follow the established organization
+   - Avoid duplicating existing type definitions
+
+4. **Review Component Libraries**
+   - Check `components/ui/` for available Shadcn components
+   - Look for existing custom components that can be reused
+   - Understand the component composition patterns
+
+5. **Examine Service Layer**
+   - Review `services/` folder structure (server/, client/, shared/)
+   - Check for existing API integrations
+   - Understand authentication and data fetching patterns
+
+### Examples of Required Analysis
+
+```typescript
+// ❌ WRONG: Creating without checking existing codebase
+// Don't create this without first checking if UserCard already exists
+const NewUserDisplay = ({ user }) => {
+  return <div>{user.name}</div>;
+};
+
+// ✅ CORRECT: After checking codebase, extend existing patterns
+// Found existing UserCard in components/server/UserCard.tsx
+import { UserCard } from '@/components/server/UserCard';
+
+// Extend the existing component instead of creating from scratch
+const EnhancedUserCard = ({ user, showActions = false }) => {
+  return (
+    <UserCard user={user}>
+      {showActions && <UserActions userId={user.id} />}
+    </UserCard>
+  );
+};
+```
+
+### Codebase Consistency Rules
+
+1. **Follow Existing Patterns**: Match the established code style and structure
+2. **Reuse Before Creating**: Always prefer extending existing code over creating new
+3. **Maintain Consistency**: Use the same naming conventions and file organization
+4. **Respect Boundaries**: Follow the established separation (server/, client/, shared/)
+
+### Tools for Codebase Analysis
+
+- **File Search**: Use glob patterns to find similar files
+- **Semantic Search**: Search for functionality using natural language
+- **Grep Search**: Find specific patterns or implementations
+- **Type Search**: Look for existing type definitions
+
+```bash
+# Example searches before creating new code
+grep -r "UserCard" components/  # Check for existing user card components
+find . -name "*auth*" -type f   # Find authentication-related files
+grep -r "interface.*User" types/ # Check for user type definitions
+```
+
 ## Import Statement Organization
 
 **CRITICAL**: All import statements must follow this exact order with blank lines between groups:
@@ -349,10 +426,12 @@ hooks/                 # Client-side hooks only
 ├── use-local-storage.ts
 └── use-api.ts        # Client-side API calls
 
-types/
-├── api.ts           # API type definitions
-├── auth.ts          # Auth types
-└── global.ts        # Global types
+types/                  # Shared exported types only
+├── api.ts           # Shared API type definitions exported across modules
+├── auth.ts          # Shared authentication types exported across modules
+├── user.ts          # Shared user types exported across modules
+└── global.ts        # Global type definitions used throughout the app
+                     # Note: Local types should remain in their respective files
 
 services/
 ├── server/          # Server-side services
@@ -363,6 +442,153 @@ services/
 │   └── api-client.ts      # Client-side API wrapper
 └── shared/          # Shared services
     └── validation-service.ts
+```
+
+### Type Organization Strategy
+
+**CRITICAL**: Organize types based on their usage scope and reusability:
+
+#### Shared Exported Types (types/ folder)
+Types that are **exported and used across multiple modules** must be placed in the `types/` folder:
+
+```typescript
+// types/auth.ts - Shared authentication types
+export interface User {
+  id: string;
+  username: string;
+  email: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface LoginCredentials {
+  username: string;
+  password: string;
+}
+
+export interface LoginResponse {
+  token: string;
+  refreshToken: string;
+  username: string;
+  email: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+// types/api.ts - Shared API types
+export interface ApiResponse<T> {
+  success: boolean;
+  data?: T;
+  error?: string;
+  message?: string;
+}
+
+export interface PaginationParams {
+  page: number;
+  limit: number;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+}
+
+// types/user.ts - Shared user-related types
+export interface UserProfile extends User {
+  avatar?: string;
+  bio?: string;
+  preferences: UserPreferences;
+}
+
+export interface UserPreferences {
+  theme: 'light' | 'dark' | 'system';
+  language: string;
+  notifications: boolean;
+}
+```
+
+#### Local Types (within component/service files)
+Types that are **only used within a single file or closely related files** should remain local:
+
+```typescript
+// components/UserCard.tsx - Local component types
+interface UserCardProps {
+  user: User; // User comes from types/user.ts
+  onEdit?: (user: User) => void;
+  className?: string;
+}
+
+interface CardState {
+  isHovered: boolean;
+  isLoading: boolean;
+}
+
+// services/server/user-service.ts - Local service types
+interface DatabaseUser {
+  user_id: string;
+  user_name: string;
+  email_address: string;
+  created_at: string;
+  updated_at: string;
+}
+
+interface UserQueryFilters {
+  status?: 'active' | 'inactive';
+  createdAfter?: Date;
+  searchTerm?: string;
+}
+
+// hooks/use-auth.tsx - Local hook types
+interface AuthState {
+  user: User | null;
+  isLoading: boolean;
+  error: string | null;
+}
+
+interface AuthActions {
+  login: (credentials: LoginCredentials) => Promise<void>;
+  logout: () => Promise<void>;
+  refreshToken: () => Promise<void>;
+}
+```
+
+#### Type Organization Guidelines
+
+1. **Export Rule**: If a type is imported by 2+ different modules → move to `types/` folder
+2. **Reusability**: Common data structures (User, API responses, etc.) → `types/` folder
+3. **Component Props**: Usually stay local unless shared across multiple components
+4. **Service Interfaces**: Internal service types stay local, public contracts go to `types/`
+5. **Hook Types**: Internal state types stay local, return types may go to `types/` if reused
+
+```typescript
+// ✅ CORRECT: Shared type in types/ folder
+// types/instructor.ts
+export interface Instructor {
+  id: string;
+  name: string;
+  email: string;
+  specializations: string[];
+}
+
+// app/(dashboard)/instructors/page.tsx
+import { Instructor } from '@/types/instructor';
+
+// services/server/instructor-service.ts
+import { Instructor } from '@/types/instructor';
+
+// ❌ INCORRECT: Local type that should stay local
+// types/instructor-card-props.ts - Don't create this!
+export interface InstructorCardProps {
+  instructor: Instructor;
+  onEdit: () => void;
+}
+
+// ✅ CORRECT: Local component props
+// components/InstructorCard.tsx
+import { Instructor } from '@/types/instructor';
+
+interface InstructorCardProps { // Local to this component
+  instructor: Instructor;
+  onEdit: () => void;
+  className?: string;
+}
 ```
 
 ### SSR Data Fetching Patterns
@@ -1373,7 +1599,66 @@ const getUser = cache(async (id: string) => {
 
 ## Development Workflow
 
-### 1. Code Organization Standards
+### 1. Pre-Development Analysis (MANDATORY)
+
+**CRITICAL: Always analyze existing codebase before starting any development work.**
+
+#### Before Creating Any New Code:
+
+```bash
+# Step 1: Search for existing implementations
+grep -r "similar-functionality" . --include="*.ts" --include="*.tsx"
+find . -name "*component-name*" -type f
+
+# Step 2: Check for existing types
+grep -r "interface.*TypeName" types/
+grep -r "type.*TypeName" . --include="*.ts"
+
+# Step 3: Analyze existing patterns
+ls -la components/ui/        # Check available UI components
+ls -la services/            # Check service organization
+ls -la hooks/              # Check existing hooks
+```
+
+#### Development Decision Tree:
+
+1. **Does similar functionality exist?**
+   - ✅ YES → Extend/modify existing code
+   - ❌ NO → Proceed to create new, following patterns
+
+2. **Are there reusable components?**
+   - ✅ YES → Compose using existing components
+   - ❌ NO → Create new component following established patterns
+
+3. **Do types already exist?**
+   - ✅ YES → Use existing types from `types/` folder
+   - ❌ NO → Create in appropriate location (shared vs local)
+
+#### Example Analysis Process:
+
+```typescript
+// ❌ WRONG: Creating without analysis
+const UserProfile = () => {
+  // Creating from scratch without checking existing code
+};
+
+// ✅ CORRECT: After codebase analysis
+// 1. Found existing UserCard in components/server/
+// 2. Found User type in types/auth.ts
+// 3. Found similar patterns in components/client/header.tsx
+
+import React from 'react';
+
+import { UserCard } from '@/components/server/UserCard';
+import type { User } from '@/types/auth';
+
+const UserProfile = ({ user }: { user: User }) => {
+  // Reusing existing UserCard component and User type
+  return <UserCard user={user} variant="profile" />;
+};
+```
+
+### 2. Code Organization Standards
 
 **CRITICAL: Import Statement Organization**
 
@@ -1446,17 +1731,28 @@ export default [
 ### 2. SSR Development Checklist
 
 **Before Starting Any Component:**
+- [ ] **ANALYZE EXISTING CODEBASE FIRST** - Search for similar components/functionality
+- [ ] Check if the component already exists in `components/` directory
+- [ ] Review existing Server/Client component patterns
 - [ ] Determine if this should be a Server or Client Component
 - [ ] Prefer Server Components unless interactivity is required
 - [ ] Plan data fetching strategy (SSR, SSG, or client-side)
+- [ ] Check for existing types in `types/` folder
 - [ ] Organize imports according to the standard order
 
 **During Development:**
 - [ ] Use Server Components for data fetching and static content
 - [ ] Use Client Components only for interactive features
+- [ ] Reuse existing UI components from `components/ui/`
+- [ ] Follow established patterns from similar components
 - [ ] Implement proper loading states with Suspense
 - [ ] Ensure proper error boundaries
 - [ ] Test SSR rendering works correctly
+
+**After Development:**
+- [ ] Verify no code duplication was introduced
+- [ ] Ensure new code follows existing patterns
+- [ ] Check if any existing code can be refactored to use new shared functionality
 
 ### 3. Git Workflow
 
@@ -1467,8 +1763,12 @@ export default [
 
 ### 4. Code Review Guidelines
 
+- **Codebase Analysis**: Verify developer checked existing code before creating new
+- **Code Reuse**: Ensure no functionality duplication exists in the codebase
+- **Pattern Consistency**: Confirm new code follows established patterns
 - **Import Order**: Verify imports follow the required 4-group structure
 - **SSR Compliance**: Ensure Server Components are used when possible
+- **Type Organization**: Check types are in correct locations (shared vs local)
 - Review for SOLID principles adherence
 - Check for security vulnerabilities
 - Verify performance implications with SSR considerations
