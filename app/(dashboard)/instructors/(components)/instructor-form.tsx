@@ -32,23 +32,43 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAsyncOperation } from "@/hooks/use-auth";
 import {
   createInstructorSchema,
+  updateInstructorSchema,
   type CreateInstructorFormData,
+  type UpdateInstructorFormData,
 } from "@/lib/shared/validations";
 import { instructorService } from "@/services/server/instructor-service";
+import type { Instructor } from "@/types/instructor";
 
-export function InstructorForm() {
+interface InstructorFormProps {
+  instructor?: Instructor; // If provided, we're in edit mode
+  onSuccess?: () => void;
+  onCancel?: () => void;
+}
+
+export function InstructorForm({
+  instructor,
+  onSuccess,
+  onCancel,
+}: InstructorFormProps) {
   const router = useRouter();
+  const isEditMode = !!instructor;
 
   const { loading, error, execute } = useAsyncOperation();
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(
+    instructor?.image?.image || null
+  );
+  const [hasRemovedExistingImage, setHasRemovedExistingImage] = useState(false);
 
-  const form = useForm<CreateInstructorFormData>({
-    resolver: zodResolver(createInstructorSchema),
+  const form = useForm<CreateInstructorFormData | UpdateInstructorFormData>({
+    resolver: zodResolver(
+      isEditMode ? updateInstructorSchema : createInstructorSchema
+    ),
     defaultValues: {
-      name: "",
-      drivingMode: "manual",
-      description: "",
-      link: "",
+      ...(isEditMode && { id: instructor.id }),
+      name: instructor?.name || "",
+      drivingMode: instructor?.drivingMode || "manual",
+      description: instructor?.description || "",
+      link: instructor?.link || "",
     },
   });
 
@@ -57,6 +77,9 @@ export function InstructorForm() {
     if (file) {
       // Update form value
       form.setValue("image", file);
+
+      // Reset removed state since user selected a new image
+      setHasRemovedExistingImage(false);
 
       // Create preview
       const reader = new FileReader();
@@ -67,23 +90,60 @@ export function InstructorForm() {
     }
   };
 
-  const onSubmit = async (data: CreateInstructorFormData) => {
+  const onSubmit = async (
+    data: CreateInstructorFormData | UpdateInstructorFormData
+  ) => {
+    // Custom validation for edit mode: if user removed existing image but didn't select new one
+    if (isEditMode && hasRemovedExistingImage && !data.image) {
+      form.setError("image", {
+        type: "manual",
+        message: "Please select a new image or keep the existing one",
+      });
+      return;
+    }
+
     try {
       await execute(async () => {
-        const instructor = await instructorService.createInstructor(data);
+        let result;
+        if (isEditMode) {
+          result = await instructorService.updateInstructor(
+            data as UpdateInstructorFormData
+          );
+          toast.success("Instructor updated successfully!");
+        } else {
+          result = await instructorService.createInstructor(
+            data as CreateInstructorFormData
+          );
+          toast.success("Instructor created successfully!");
+        }
 
-        toast.success("Instructor created successfully!");
-        router.push("/instructors");
-        return instructor;
+        if (onSuccess) {
+          onSuccess();
+        } else {
+          router.push("/instructors");
+        }
+
+        return result;
       });
     } catch (error) {
-      toast.error("Failed to create instructor. Please try again.");
-      console.error("Failed to create instructor:", error);
+      toast.error(
+        `Failed to ${
+          isEditMode ? "update" : "create"
+        } instructor. Please try again.`
+      );
+      console.error(
+        `Failed to ${isEditMode ? "update" : "create"} instructor:`,
+        error
+      );
     }
   };
 
   const handleCancel = () => {
-    router.back();
+    if (onCancel) {
+      onCancel();
+    } else {
+      router.back();
+    }
   };
 
   return (
@@ -96,10 +156,14 @@ export function InstructorForm() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <User className="h-5 w-5 text-[#F8B624]" />
-            Instructor Information
+            {isEditMode
+              ? "Edit Instructor Information"
+              : "Instructor Information"}
           </CardTitle>
           <CardDescription>
-            Fill in the details for the new instructor
+            {isEditMode
+              ? "Update the details for this instructor"
+              : "Fill in the details for the new instructor"}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -229,7 +293,7 @@ export function InstructorForm() {
                 render={({ field: { value, ...field } }) => (
                   <FormItem>
                     <FormLabel className="text-sm font-medium text-gray-700">
-                      Profile Image
+                      Profile Image {!isEditMode && <span className="text-red-500">*</span>}
                     </FormLabel>
                     <FormControl>
                       <div className="space-y-4">
@@ -239,7 +303,9 @@ export function InstructorForm() {
                               <Upload className="w-8 h-8 mb-4 text-gray-500" />
                               <p className="mb-2 text-sm text-gray-500">
                                 <span className="font-semibold">
-                                  Click to upload
+                                  {isEditMode && imagePreview && !hasRemovedExistingImage
+                                    ? "Click to change image"
+                                    : "Click to upload"}
                                 </span>
                               </p>
                               <p className="text-xs text-gray-500">
@@ -274,6 +340,7 @@ export function InstructorForm() {
                                 type="button"
                                 onClick={() => {
                                   setImagePreview(null);
+                                  setHasRemovedExistingImage(true);
                                   form.resetField("image");
                                 }}
                                 disabled={loading}
@@ -283,6 +350,18 @@ export function InstructorForm() {
                               </button>
                             </div>
                           </div>
+                        )}
+
+                        {isEditMode && hasRemovedExistingImage && !imagePreview && (
+                          <p className="text-xs text-orange-600 text-center font-medium">
+                            You have removed the existing image. Please select a new image.
+                          </p>
+                        )}
+
+                        {isEditMode && !hasRemovedExistingImage && imagePreview && (
+                          <p className="text-xs text-gray-500 text-center">
+                            Current image will be kept if no new image is uploaded
+                          </p>
                         )}
                       </div>
                     </FormControl>
@@ -298,20 +377,22 @@ export function InstructorForm() {
                   variant="outline"
                   onClick={handleCancel}
                   disabled={loading}
-                  className="px-6"
+                  className="cursor-pointer px-6"
                 >
                   Go Back
                 </Button>
                 <Button
                   type="submit"
                   disabled={loading}
-                  className="px-6 bg-[#F8B624] hover:bg-[#F8B624]/90 text-black font-medium"
+                  className="cursor-pointer px-6 bg-[#F8B624] hover:bg-[#F8B624]/90 text-black font-medium"
                 >
                   {loading ? (
                     <div className="flex items-center gap-2">
                       <div className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
-                      Creating...
+                      {isEditMode ? "Updating..." : "Creating..."}
                     </div>
+                  ) : isEditMode ? (
+                    "Update Instructor"
                   ) : (
                     "Create Instructor"
                   )}

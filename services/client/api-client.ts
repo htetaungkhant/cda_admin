@@ -154,13 +154,23 @@ class ApiClient {
     });
   }
 
-  async delete<T>(endpoint: string): Promise<T> {
-    return this.request<T>(endpoint, {
+  async delete<T>(endpoint: string, data?: unknown): Promise<T> {
+    const config: RequestInit = {
       method: 'DELETE',
-    });
+    };
+    
+    if (data) {
+      config.body = JSON.stringify(data);
+    }
+    
+    return this.request<T>(endpoint, config);
   }
 
-  async uploadFormData<T>(endpoint: string, formData: FormData): Promise<T> {
+  async uploadFormData<T>(
+    endpoint: string, 
+    formData: FormData,
+    method: 'POST' | 'PUT' = 'POST'
+  ): Promise<T> {
     const url = `${this.baseURL}${endpoint}`;
     
     let accessToken = tokenStorage.getAccessToken();
@@ -179,7 +189,7 @@ class ApiClient {
     }
 
     const config: RequestInit = {
-      method: 'POST',
+      method,
       headers: {
         'x-api-key': env.NEXT_PUBLIC_API_KEY,
         ...(accessToken && { Authorization: `Bearer ${accessToken}` }),

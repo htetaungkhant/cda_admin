@@ -5,10 +5,24 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
-import { Plus } from "lucide-react";
+import { Plus, Trash, Pen } from "lucide-react";
 import { GiCarWheel } from "react-icons/gi";
+import { toast } from "sonner";
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Card, CardContent } from "@/components/ui/card";
+import { useAsyncOperation } from "@/hooks/use-auth";
+import { instructorService } from "@/services/server/instructor-service";
 import type { Instructor } from "@/types/instructor";
 
 import { InstructorFilter } from "./instructor-filter";
@@ -20,23 +34,41 @@ interface InstructorListProps {
 export function InstructorList({ initialInstructors }: InstructorListProps) {
   const [filteredInstructors, setFilteredInstructors] =
     useState<Instructor[]>(initialInstructors);
+  const [instructors, setInstructors] =
+    useState<Instructor[]>(initialInstructors);
 
   const handleFilterChange = (instructors: Instructor[]) => {
     setFilteredInstructors(instructors);
+  };
+
+  const handleDeleteInstructor = (instructorId: string) => {
+    // Remove from both the main list and filtered list
+    const updatedInstructors = instructors.filter(
+      (instructor) => instructor.id !== instructorId
+    );
+    setInstructors(updatedInstructors);
+    setFilteredInstructors((prev) =>
+      prev.filter((instructor) => instructor.id !== instructorId)
+    );
+    toast.success("Instructor deleted successfully");
   };
 
   return (
     <>
       {/* Instructor Type Toggle */}
       <InstructorFilter
-        instructors={initialInstructors}
+        instructors={instructors}
         onFilterChange={handleFilterChange}
       />
 
       {/* Instructors Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {filteredInstructors.map((instructor) => (
-          <InstructorCard key={instructor.id} instructor={instructor} />
+          <InstructorCard
+            key={instructor.id}
+            instructor={instructor}
+            onDelete={handleDeleteInstructor}
+          />
         ))}
 
         {/* Add Instructor Card */}
@@ -48,9 +80,23 @@ export function InstructorList({ initialInstructors }: InstructorListProps) {
 
 interface InstructorCardProps {
   instructor: Instructor;
+  onDelete: (instructorId: string) => void;
 }
 
-function InstructorCard({ instructor }: InstructorCardProps) {
+function InstructorCard({ instructor, onDelete }: InstructorCardProps) {
+  const { loading, execute } = useAsyncOperation();
+
+  const handleDelete = async () => {
+    try {
+      await execute(async () => {
+        await instructorService.deleteInstructor(instructor.id);
+        onDelete(instructor.id);
+      });
+    } catch (error) {
+      console.error("Failed to delete instructor:", error);
+    }
+  };
+
   return (
     <>
       <div
@@ -79,7 +125,54 @@ function InstructorCard({ instructor }: InstructorCardProps) {
                 : "Automatic Instructor"}
             </span>
           </p>
-          <div className="flex justify-center gap-2 sm:gap-3 xl:gap-6 py-2"></div>
+          <div className="text-[8px] lg:text-xs font-medium rounded-4xl flex justify-between items-center gap-2 sm:gap-3 xl:gap-6 px-3 py-1.5 bg-primary">
+            <span>MODIFY PROFILE</span>
+            <div className="flex gap-2">
+              <Link
+                href={`/instructors/${instructor.id}`}
+                className="cursor-pointer w-5 h-5 lg:w-6 lg:h-6 p-1 border rounded-full border-black text-black hover:bg-black hover:text-white transition-colors duration-200"
+                title="Edit instructor"
+              >
+                <Pen className="w-full h-full" />
+              </Link>
+
+              {/* Delete Confirmation Dialog */}
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <button
+                    className="cursor-pointer w-5 h-5 lg:w-6 lg:h-6 p-1 border rounded-full border-black text-black hover:bg-red-500 hover:text-white hover:border-red-500 transition-colors duration-200"
+                    title="Delete instructor"
+                    disabled={loading}
+                  >
+                    <Trash className="w-full h-full" />
+                  </button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Delete Instructor</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Are you sure you want to delete{" "}
+                      <strong>{instructor.name}</strong>? This action cannot be
+                      undone and will permanently remove the instructor from the
+                      system.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel disabled={loading}>
+                      Cancel
+                    </AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={handleDelete}
+                      disabled={loading}
+                      className="bg-red-600 hover:bg-red-700 focus:ring-red-600"
+                    >
+                      {loading ? "Deleting..." : "Delete"}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
+          </div>
         </div>
       </div>
     </>

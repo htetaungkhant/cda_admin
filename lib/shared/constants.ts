@@ -3,6 +3,8 @@ export const API_ENDPOINTS = {
   REFRESH_TOKEN: '/auth/refresh-token',
   INSTRUCTORS: '/instructor/all',
   CREATE_INSTRUCTOR: '/instructor/create',
+  UPDATE_INSTRUCTOR: '/instructor/update',
+  DELETE_INSTRUCTOR: '/instructor/delete',
 } as const;
 
 export const TOKEN_STORAGE_KEYS = {
