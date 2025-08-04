@@ -159,6 +159,81 @@ class ApiClient {
       method: 'DELETE',
     });
   }
+
+  async uploadFormData<T>(endpoint: string, formData: FormData): Promise<T> {
+    const url = `${this.baseURL}${endpoint}`;
+    
+    let accessToken = tokenStorage.getAccessToken();
+    
+    // Attempt token refresh if needed
+    if (accessToken) {
+      try {
+        const { authService } = await import('../shared/auth-service');
+        accessToken = await authService.ensureValidToken();
+      } catch {
+        accessToken = tokenStorage.getAccessToken();
+        if (!accessToken) {
+          throw new AppError('No access token available', 401);
+        }
+      }
+    }
+
+    const config: RequestInit = {
+      method: 'POST',
+      headers: {
+        'x-api-key': env.NEXT_PUBLIC_API_KEY,
+        ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
+      },
+      body: formData,
+    };
+
+    try {
+      const response = await fetch(url, config);
+
+      if (!response.ok) {
+        let errorMessage = 'Request failed';
+        
+        try {
+          const errorText = await response.text();
+          
+          if (errorText) {
+            try {
+              const errorJson = JSON.parse(errorText);
+              
+              if (errorJson.errors && Array.isArray(errorJson.errors)) {
+                const errorMessages = errorJson.errors.map((err: ValidationError) => {
+                  if (err.field && err.message) {
+                    return err.field ? `${err.field}: ${err.message}` : err.message;
+                  }
+                  return err.message || err.toString();
+                });
+                errorMessage = errorMessages.join(', ');
+              } else {
+                const typedErrorJson = errorJson as ErrorResponse;
+                errorMessage = typedErrorJson.error || typedErrorJson.message || typedErrorJson.detail || errorText;
+              }
+            } catch {
+              errorMessage = errorText.replace(/^\{|\}$/g, '').replace(/"/g, '');
+            }
+          }
+        } catch {
+          errorMessage = response.status === 401 ? 'Invalid credentials' : 'Request failed';
+        }
+        
+        throw new AppError(
+          errorMessage,
+          response.status
+        );
+      }
+
+      return await response.json();
+    } catch (error) {
+      if (error instanceof AppError) {
+        throw error;
+      }
+      throw new AppError('Network error occurred', 500);
+    }
+  }
 }
 
 export const apiClient = new ApiClient();

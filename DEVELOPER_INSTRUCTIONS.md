@@ -20,6 +20,7 @@ Before writing any new code, you MUST:
    - Review the file structure and organization patterns
    - Understand naming conventions used in the project
    - Check how similar features are implemented
+   - Understand the difference between global `components/` and page-specific `(components)/` folders
 
 3. **Check Type Definitions**
    - Review `types/` folder for existing shared types
@@ -28,6 +29,8 @@ Before writing any new code, you MUST:
 
 4. **Review Component Libraries**
    - Check `components/ui/` for available Shadcn components
+   - Check page-specific `(components)/` folders for existing page components
+   - Understand the component composition patterns
    - Look for existing custom components that can be reused
    - Understand the component composition patterns
 
@@ -360,6 +363,41 @@ const useApiService = (): ApiService => {
 
 **Next.js 15 App Router** with emphasis on Server Components and SSR:
 
+#### Component Organization Guidelines
+
+**Global Components** (`components/` folder):
+- **Shared components** used across multiple pages
+- **UI library components** (Shadcn UI)
+- **Layout components** (headers, sidebars, footers)
+- **Utility components** (error boundaries, providers)
+
+**Page-Specific Components** (`(components)/` folders):
+- **Components used only by a specific page**
+- **Page-specific business logic components**
+- **Local form components and filters**
+- **Co-located with their parent page for better organization**
+
+```typescript
+// ✅ CORRECT: Page-specific component organization
+// app/(dashboard)/instructors/page.tsx
+import { InstructorList } from './(components)/instructor-list';
+import { InstructorFilter } from './(components)/instructor-filter';
+
+// ✅ CORRECT: Shared component usage
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Header } from '@/components/layout/header';
+
+// ❌ INCORRECT: Don't put page-specific components in global folder
+import { InstructorList } from '@/components/client/instructor-list'; // Wrong!
+```
+
+**Decision Tree for Component Placement:**
+1. **Is it used by multiple pages?** → Use global `components/` folder
+2. **Is it page-specific?** → Use local `(components)/` folder
+3. **Is it a UI primitive?** → Use `components/ui/` folder
+4. **Is it a layout element?** → Use `components/layout/` folder
+
 ```
 app/
 ├── (auth)/                 # Route groups - SSR by default
@@ -372,8 +410,20 @@ app/
 │   ├── page.tsx          # Server Component dashboard
 │   ├── users/
 │   │   ├── page.tsx      # Server Component user list with SSR
+│   │   ├── (components)/  # Page-specific components (route group)
+│   │   │   ├── user-list.tsx      # Client Component for user list
+│   │   │   └── user-filter.tsx    # Client Component for filtering
 │   │   └── [id]/
-│   │       └── page.tsx  # Dynamic Server Component with SSR
+│   │       ├── page.tsx  # Dynamic Server Component with SSR
+│   │       └── (components)/
+│   │           └── user-profile.tsx
+│   ├── instructors/
+│   │   ├── page.tsx      # Server Component instructor list with SSR
+│   │   ├── (components)/ # Page-specific components (route group)
+│   │   │   ├── instructor-list.tsx    # Client Component for instructor list
+│   │   │   └── instructor-filter.tsx  # Client Component for filtering
+│   │   └── create/
+│   │       └── page.tsx  # Server Component create instructor
 │   └── settings/
 │       └── page.tsx      # Server Component settings
 ├── api/                   # API routes for Server Actions
@@ -395,17 +445,22 @@ components/
 │   ├── input.tsx       # Client Component (interactive)
 │   ├── form.tsx        # Client Component (interactive)
 │   └── index.ts        # Barrel exports
-├── server/              # Server-only components
+├── server/              # Server-only components (shared across pages)
 │   ├── UserCard.tsx    # Server Component for user display
 │   ├── DataTable.tsx   # Server Component for data tables
 │   └── StatCards.tsx   # Server Component for statistics
-├── client/              # Client-only components
+├── client/              # Client-only components (shared across pages)
 │   ├── InteractiveForm.tsx  # 'use client' form components
 │   ├── ClientSearch.tsx     # 'use client' search with state
 │   └── NotificationToast.tsx # 'use client' notifications
 ├── forms/               # Form compositions (mostly Client Components)
 ├── layout/             # Layout components (Server Components)
 └── features/           # Feature-specific components (mix of Server/Client)
+
+# Page-specific components use (components) folders:
+# app/(dashboard)/instructors/(components)/
+# app/(dashboard)/users/(components)/
+# These are co-located with their pages and not shared
 
 lib/
 ├── server/             # Server-only utilities
