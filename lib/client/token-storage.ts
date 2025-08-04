@@ -1,4 +1,9 @@
-import { TOKEN_STORAGE_KEYS } from '@/lib/shared/constants';
+export const TOKEN_STORAGE_KEYS = {
+  ACCESS_TOKEN: 'access_token',
+  REFRESH_TOKEN: 'refresh_token',
+  USER_DATA: 'user_data',
+  LOGIN_TIMESTAMP: 'login_timestamp',
+} as const;
 import type { User } from '@/types/auth';
 
 class TokenStorage {
@@ -41,11 +46,23 @@ class TokenStorage {
     }
   }
 
+  setLoginTimestamp(timestamp: number): void {
+    if (!this.isClient) return;
+    localStorage.setItem(TOKEN_STORAGE_KEYS.LOGIN_TIMESTAMP, timestamp.toString());
+  }
+
+  getLoginTimestamp(): number | null {
+    if (!this.isClient) return null;
+    const timestamp = localStorage.getItem(TOKEN_STORAGE_KEYS.LOGIN_TIMESTAMP);
+    return timestamp ? parseInt(timestamp, 10) : null;
+  }
+
   clearTokens(): void {
     if (!this.isClient) return;
     localStorage.removeItem(TOKEN_STORAGE_KEYS.ACCESS_TOKEN);
     localStorage.removeItem(TOKEN_STORAGE_KEYS.REFRESH_TOKEN);
     localStorage.removeItem(TOKEN_STORAGE_KEYS.USER_DATA);
+    localStorage.removeItem(TOKEN_STORAGE_KEYS.LOGIN_TIMESTAMP);
   }
 
   hasValidTokens(): boolean {

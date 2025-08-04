@@ -1,4 +1,5 @@
 import { tokenStorage } from '@/lib/client/token-storage';
+import { AUTH_CONFIG } from '@/lib/shared/constants';
 import type { 
   LoginCredentials, 
   LoginResponse, 
@@ -38,7 +39,7 @@ class AuthService {
       this.setCookie('access_token', response.token, 7);
       this.setCookie('refresh_token', response.refreshToken, 30);
       
-      // Extract and store user data
+      // Extract and store user data with login timestamp
       const userData: User = {
         id: this.extractUserIdFromToken(response.token),
         username: response.username,
@@ -49,8 +50,12 @@ class AuthService {
       
       tokenStorage.setUserData(userData);
       
+      // Store login timestamp for session validation
+      tokenStorage.setLoginTimestamp(Date.now());
+      
       // Store user data in cookie for server-side access
       this.setCookie('user_data', JSON.stringify(userData), 7);
+      this.setCookie('login_timestamp', Date.now().toString(), 7);
       
       return response;
     } catch (error) {
@@ -70,12 +75,14 @@ class AuthService {
       this.removeCookie('access_token');
       this.removeCookie('refresh_token');
       this.removeCookie('user_data');
+      this.removeCookie('login_timestamp');
     } catch {
       // Even if logout request fails, clear local storage and cookies
       tokenStorage.clearTokens();
       this.removeCookie('access_token');
       this.removeCookie('refresh_token');
       this.removeCookie('user_data');
+      this.removeCookie('login_timestamp');
       throw new AppError('Logout failed', 500);
     }
   }
@@ -104,6 +111,7 @@ class AuthService {
       this.removeCookie('access_token');
       this.removeCookie('refresh_token');
       this.removeCookie('user_data');
+      this.removeCookie('login_timestamp');
       throw new AppError('Token refresh failed', 401);
     }
   }
@@ -115,7 +123,8 @@ class AuthService {
   isAuthenticated(): boolean {
     const user = this.getCurrentUser();
     const hasTokens = tokenStorage.hasValidTokens();
-    return !!(user && hasTokens);
+    const sessionValid = this.isSessionValid();
+    return !!(user && hasTokens && sessionValid);
   }
 
   private extractUserIdFromToken(token: string): string {
@@ -140,6 +149,31 @@ class AuthService {
     }
   }
 
+  private getTokenExpirationTime(token: string): number | null {
+    try {
+      const payload = token.split('.')[1];
+      const decodedPayload = JSON.parse(atob(payload));
+      return decodedPayload.exp * 1000; // Convert to milliseconds
+    } catch {
+      return null;
+    }
+  }
+
+  private shouldRefreshToken(token: string): boolean {
+    try {
+      const expirationTime = this.getTokenExpirationTime(token);
+      if (!expirationTime) return true;
+      
+      const currentTime = Date.now();
+      const timeUntilExpiry = expirationTime - currentTime;
+      
+      // Refresh if token expires within the threshold (5 minutes by default)
+      return timeUntilExpiry <= AUTH_CONFIG.TOKEN_REFRESH_THRESHOLD;
+    } catch {
+      return true;
+    }
+  }
+
   async ensureValidToken(): Promise<string | null> {
     const accessToken = tokenStorage.getAccessToken();
     
@@ -147,6 +181,7 @@ class AuthService {
       return null;
     }
 
+    // Check if token is expired or should be refreshed proactively
     if (this.isTokenExpired(accessToken)) {
       try {
         return await this.refreshAccessToken();
@@ -155,7 +190,60 @@ class AuthService {
       }
     }
 
+    // Proactive refresh if token expires soon
+    if (this.shouldRefreshToken(accessToken)) {
+      try {
+        return await this.refreshAccessToken();
+      } catch {
+        // If refresh fails, return the current token if it's still valid
+        return this.isTokenExpired(accessToken) ? null : accessToken;
+      }
+    }
+
     return accessToken;
+  }
+
+  /**
+   * Check if the current session is still valid based on session timeout
+   */
+  isSessionValid(): boolean {
+    const user = this.getCurrentUser();
+    const loginTimestamp = tokenStorage.getLoginTimestamp();
+    
+    if (!user || !loginTimestamp) return false;
+
+    const currentTime = Date.now();
+    const sessionDuration = currentTime - loginTimestamp;
+
+    return sessionDuration < AUTH_CONFIG.SESSION_TIMEOUT;
+  }
+
+  /**
+   * Get time remaining until token expiration in milliseconds
+   */
+  getTimeUntilTokenExpiry(): number | null {
+    const accessToken = tokenStorage.getAccessToken();
+    if (!accessToken) return null;
+
+    const expirationTime = this.getTokenExpirationTime(accessToken);
+    if (!expirationTime) return null;
+
+    const timeRemaining = expirationTime - Date.now();
+    return timeRemaining > 0 ? timeRemaining : 0;
+  }
+
+  /**
+   * Get time remaining until session timeout in milliseconds
+   */
+  getTimeUntilSessionExpiry(): number | null {
+    const loginTimestamp = tokenStorage.getLoginTimestamp();
+    if (!loginTimestamp) return null;
+
+    const currentTime = Date.now();
+    const sessionDuration = currentTime - loginTimestamp;
+    const timeRemaining = AUTH_CONFIG.SESSION_TIMEOUT - sessionDuration;
+    
+    return timeRemaining > 0 ? timeRemaining : 0;
   }
 }
 

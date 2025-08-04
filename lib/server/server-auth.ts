@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers';
 
+import { AUTH_CONFIG } from '@/lib/shared/constants';
 import type { User } from '@/types/auth';
 
 /**
@@ -8,13 +9,22 @@ import type { User } from '@/types/auth';
  */
 export async function getCurrentUserServer(): Promise<User | null> {
   try {
-    // In a real app, you would validate the token server-side
-    // For now, we'll simulate getting user data from cookies or server state
     const cookieStore = await cookies();
     const userDataCookie = cookieStore.get('user_data');
+    const loginTimestampCookie = cookieStore.get('login_timestamp');
     
-    if (userDataCookie?.value) {
+    if (userDataCookie?.value && loginTimestampCookie?.value) {
       try {
+        // Check session timeout on server-side too
+        const loginTimestamp = parseInt(loginTimestampCookie.value, 10);
+        const currentTime = Date.now();
+        const sessionDuration = currentTime - loginTimestamp;
+        
+        // If session has expired, return null (will trigger redirect to login)
+        if (sessionDuration >= AUTH_CONFIG.SESSION_TIMEOUT) {
+          return null;
+        }
+        
         return JSON.parse(userDataCookie.value) as User;
       } catch {
         return null;
@@ -37,8 +47,23 @@ export async function isAuthenticatedServer(): Promise<boolean> {
     const cookieStore = await cookies();
     const accessToken = cookieStore.get('access_token');
     const refreshToken = cookieStore.get('refresh_token');
+    const loginTimestampCookie = cookieStore.get('login_timestamp');
     
-    return !!(accessToken?.value && refreshToken?.value);
+    if (!accessToken?.value || !refreshToken?.value || !loginTimestampCookie?.value) {
+      return false;
+    }
+    
+    // Check session timeout on server-side
+    const loginTimestamp = parseInt(loginTimestampCookie.value, 10);
+    const currentTime = Date.now();
+    const sessionDuration = currentTime - loginTimestamp;
+    
+    // Session has expired
+    if (sessionDuration >= AUTH_CONFIG.SESSION_TIMEOUT) {
+      return false;
+    }
+    
+    return true;
   } catch {
     return false;
   }

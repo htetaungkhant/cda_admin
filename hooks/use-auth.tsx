@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, createContext, useContext } from 'react';
+import React, { useState, useEffect, useCallback, createContext, useContext, useRef } from 'react';
 
+import { AUTH_CONFIG } from '@/lib/shared/constants';
 import { AppError } from '@/services/client/api-client';
 import { authService } from '@/services/client/auth-service';
 import type { AuthState, LoginCredentials } from '@/types/auth';
@@ -23,6 +24,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     loading: true,
     error: null,
   });
+  const refreshIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   // Initialize auth state
   useEffect(() => {
@@ -49,6 +51,77 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     initializeAuth();
   }, []);
+
+  // Set up automatic token refresh
+  useEffect(() => {
+    const setupTokenRefresh = () => {
+      // Clear any existing interval
+      if (refreshIntervalRef.current) {
+        clearInterval(refreshIntervalRef.current);
+      }
+
+      // Only set up refresh if user is authenticated
+      if (state.isAuthenticated) {
+        refreshIntervalRef.current = setInterval(async () => {
+          try {
+            // Check if session is still valid first
+            const sessionValid = authService.isSessionValid();
+            
+            if (!sessionValid) {
+              // Session has expired, log out the user and clear all data
+              try {
+                await authService.logout(); // This will clear both localStorage and cookies
+              } catch {
+                // If logout fails, at least clear the state
+              }
+              
+              setState({
+                user: null,
+                isAuthenticated: false,
+                loading: false,
+                error: 'Session expired',
+              });
+              return;
+            }
+            
+            const timeUntilExpiry = authService.getTimeUntilTokenExpiry();
+            
+            if (timeUntilExpiry !== null && timeUntilExpiry <= AUTH_CONFIG.TOKEN_REFRESH_THRESHOLD) {
+              await authService.ensureValidToken();
+              
+              // Refresh user data after token refresh
+              const user = authService.getCurrentUser();
+              const isAuthenticated = authService.isAuthenticated();
+              
+              setState(prev => ({
+                ...prev,
+                user,
+                isAuthenticated,
+                error: null,
+              }));
+            }
+          } catch {
+            // If token refresh fails, log out the user
+            setState({
+              user: null,
+              isAuthenticated: false,
+              loading: false,
+              error: 'Session expired',
+            });
+          }
+        }, 5000); // Check every 5 seconds for more responsive session timeout
+      }
+    };
+
+    setupTokenRefresh();
+
+    // Cleanup interval on unmount or when auth state changes
+    return () => {
+      if (refreshIntervalRef.current) {
+        clearInterval(refreshIntervalRef.current);
+      }
+    };
+  }, [state.isAuthenticated]);
 
   const login = useCallback(async (credentials: LoginCredentials) => {
     setState(prev => ({ ...prev, loading: true, error: null }));

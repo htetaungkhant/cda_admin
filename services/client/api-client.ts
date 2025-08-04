@@ -42,10 +42,33 @@ class ApiClient {
 
   private async request<T>(
     endpoint: string,
-    options: RequestInit = {}
+    options: RequestInit = {},
+    skipTokenRefresh: boolean = false
   ): Promise<T> {
     const url = `${this.baseURL}${endpoint}`;
-    const accessToken = tokenStorage.getAccessToken();
+    
+    // Skip token refresh for login and refresh token endpoints to avoid circular dependency
+    const shouldSkipRefresh = skipTokenRefresh || 
+      endpoint === API_ENDPOINTS.LOGIN || 
+      endpoint === API_ENDPOINTS.REFRESH_TOKEN;
+    
+    let accessToken = tokenStorage.getAccessToken();
+    
+    // Attempt token refresh if needed (unless we're skipping it)
+    if (!shouldSkipRefresh && accessToken) {
+      try {
+        // Check if token needs refresh - import dynamically to avoid circular dependency
+        const { authService } = await import('./auth-service');
+        accessToken = await authService.ensureValidToken();
+      } catch {
+        // If token refresh fails, continue with existing token
+        // The request will fail and handle the 401 error appropriately
+        accessToken = tokenStorage.getAccessToken();
+        if (!accessToken) {
+          throw new AppError('No access token available', 401);
+        }
+      }
+    }
 
     const config: RequestInit = {
       headers: {
@@ -115,14 +138,14 @@ class ApiClient {
     return this.request<LoginResponse>(API_ENDPOINTS.LOGIN, {
       method: 'POST',
       body: JSON.stringify(credentials),
-    });
+    }, true); // Skip token refresh for this endpoint
   }
 
   async refreshToken(refreshTokenData: RefreshTokenRequest): Promise<RefreshTokenResponse> {
     return this.request<RefreshTokenResponse>(API_ENDPOINTS.REFRESH_TOKEN, {
       method: 'POST',
       body: JSON.stringify(refreshTokenData),
-    });
+    }, true); // Skip token refresh for this endpoint
   }
 
   async get<T>(endpoint: string): Promise<T> {

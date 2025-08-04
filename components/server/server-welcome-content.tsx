@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { TokenMonitor } from '@/components/client/token-monitor';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 interface User {
@@ -75,6 +76,11 @@ export function ServerWelcomeContent({ user }: ServerWelcomeContentProps) {
             </p>
           </CardContent>
         </Card>
+      </div>
+
+      {/* Token Monitor for Development/Debug */}
+      <div className="mt-6">
+        <TokenMonitor />
       </div>
     </div>
   );
