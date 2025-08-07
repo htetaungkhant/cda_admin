@@ -53,7 +53,7 @@ export function CourseGrid({ courses, onCourseDeleted }: CourseGridProps) {
                 <span className="text-sm text-gray-600">Category:</span>
                 <span
                   className={cn(
-                    "text-sm font-medium",
+                    "text-sm font-medium capitalize",
                     course.category === "intensive"
                       ? "text-red-600"
                       : course.category === "bulk booking"
