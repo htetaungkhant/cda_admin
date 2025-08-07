@@ -23,114 +23,113 @@ interface CourseGridProps {
 }
 
 export function CourseGrid({ courses, onCourseDeleted }: CourseGridProps) {
-  if (courses.length === 0) {
-    return (
-      <div className="bg-gray-50 border border-gray-200 text-gray-700 px-4 py-3 rounded-lg text-center">
-        No courses available at the moment.
-      </div>
-    );
-  }
-
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-      {courses.map((course) => (
-        <Card
-          key={course.id}
-          className="pb-3 group hover:border-primary transition-colors"
-        >
-          <CardHeader className="pb-3">
-            <CardTitle className="text-xl font-semibold group-hover:text-primary transition-colors">
-              {course.name}
-            </CardTitle>
-            <CardDescription className="capitalize mt-1">
-              {course.drivingMode}
-            </CardDescription>
-          </CardHeader>
+      {Array.isArray(courses) &&
+        courses.map((course) => (
+          <Card
+            key={course.id}
+            className="pb-3 group hover:border-primary transition-colors"
+          >
+            <CardHeader className="pb-3">
+              <CardTitle className="text-xl font-semibold group-hover:text-primary transition-colors">
+                {course.name}
+              </CardTitle>
+              <CardDescription className="capitalize mt-1">
+                {course.drivingMode}
+              </CardDescription>
+            </CardHeader>
 
-          <CardContent className="pb-0">
-            <div className="space-y-3">
-              <div className="flex justify-between">
-                <span className="text-sm text-gray-600">Category:</span>
-                <span
-                  className={cn(
-                    "text-sm font-medium capitalize",
-                    course.category === "intensive"
-                      ? "text-red-600"
-                      : course.category === "bulk booking"
-                      ? "text-blue-600"
-                      : "text-green-600"
-                  )}
-                >
-                  {course.category}
-                </span>
+            <CardContent className="pb-0">
+              <div className="space-y-3">
+                <div className="flex justify-between">
+                  <span className="text-sm text-gray-600">Category:</span>
+                  <span
+                    className={cn(
+                      "text-sm font-medium capitalize",
+                      course.category === "intensive"
+                        ? "text-red-600"
+                        : course.category === "bulk booking"
+                        ? "text-blue-600"
+                        : "text-green-600"
+                    )}
+                  >
+                    {course.category}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-sm text-gray-600">
+                    {primaryPriceLabel(course.category)}:
+                  </span>
+                  <span className="text-sm font-medium">
+                    £{course.primaryPrice}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-sm text-gray-600">
+                    {secondaryPriceLabel(course.category)}:
+                  </span>
+                  <span className="text-sm font-medium">
+                    £{course.secondaryPrice}
+                  </span>
+                </div>
               </div>
-              <div className="flex justify-between">
-                <span className="text-sm text-gray-600">
-                  {primaryPriceLabel(course.category)}:
-                </span>
-                <span className="text-sm font-medium">
-                  £{course.primaryPrice}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-sm text-gray-600">
-                  {secondaryPriceLabel(course.category)}:
-                </span>
-                <span className="text-sm font-medium">
-                  £{course.secondaryPrice}
-                </span>
+            </CardContent>
+
+            {/* Action Buttons at Bottom */}
+            <div className="px-6">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-100">
+                <Link href={`/courses/${course.id}`}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="cursor-pointer text-blue-600 border-blue-200 hover:text-blue-700 hover:bg-blue-50 hover:border-blue-300"
+                  >
+                    <Edit className="h-4 w-4 mr-2" />
+                    Edit
+                  </Button>
+                </Link>
+                <DeleteCourseDialog course={course} onSuccess={onCourseDeleted}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="cursor-pointer text-red-600 border-red-200 hover:text-red-700 hover:bg-red-50 hover:border-red-300"
+                  >
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    Delete
+                  </Button>
+                </DeleteCourseDialog>
               </div>
             </div>
-          </CardContent>
-
-          {/* Action Buttons at Bottom */}
-          <div className="px-6">
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-100">
-              <Link href={`/courses/${course.id}`}>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="cursor-pointer text-blue-600 border-blue-200 hover:text-blue-700 hover:bg-blue-50 hover:border-blue-300"
-                >
-                  <Edit className="h-4 w-4 mr-2" />
-                  Edit
-                </Button>
-              </Link>
-              <DeleteCourseDialog course={course} onSuccess={onCourseDeleted}>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="cursor-pointer text-red-600 border-red-200 hover:text-red-700 hover:bg-red-50 hover:border-red-300"
-                >
-                  <Trash2 className="h-4 w-4 mr-2" />
-                  Delete
-                </Button>
-              </DeleteCourseDialog>
-            </div>
-          </div>
-        </Card>
-      ))}
+          </Card>
+        ))}
 
       {/* Add New Course Card */}
-      <Link href="/courses/create" className="group">
-        <Card className="h-full border-2 border-dashed border-gray-300 hover:border-primary transition-colors cursor-pointer">
-          <CardContent className="flex flex-col items-center justify-center h-full text-gray-500 group-hover:text-primary transition-colors">
-            <div className="flex flex-col items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-gray-100 group-hover:bg-primary/10 flex items-center justify-center transition-colors">
-                <Plus className="w-6 h-6" />
-              </div>
-              <div className="text-center">
-                <p className="font-medium text-gray-900 group-hover:text-primary transition-colors">
-                  Add New Course
-                </p>
-                <p className="text-sm text-gray-500 mt-1">
-                  Create a new driving course
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </Link>
+      <AddCourseCard />
     </div>
+  );
+}
+
+function AddCourseCard() {
+  return (
+    <Link href="/courses/create" className="group">
+      <Card className="h-full border-2 border-dashed border-gray-300 hover:border-primary transition-colors cursor-pointer">
+        <CardContent className="flex flex-col items-center justify-center h-full text-gray-500 group-hover:text-primary transition-colors">
+          <div className="flex flex-col items-center gap-3">
+            <div className="w-12 h-12 rounded-full bg-gray-100 group-hover:bg-primary/10 flex items-center justify-center transition-colors">
+              <Plus className="w-6 h-6" />
+            </div>
+            <div className="text-center">
+              <p className="font-medium text-gray-900 group-hover:text-primary transition-colors">
+                Add New Course
+              </p>
+              <p className="text-sm text-gray-500 mt-1">
+                Create a new driving course
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </Link>
   );
 }
