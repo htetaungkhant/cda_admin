@@ -1,3 +1,5 @@
+import { DrivingMode } from "./global";
+
 export interface InstructorImage {
   id: string;
   image: string;
@@ -8,7 +10,7 @@ export interface Instructor {
   id: string;
   image: InstructorImage;
   name: string;
-  drivingMode: 'manual' | 'automatic';
+  drivingMode: DrivingMode;
   description: string;
   link: string;
   noOfBookings: number;

@@ -10,3 +10,6 @@ export interface MenuItem {
   isActive?: boolean;
   isDisabled?: boolean;
 }
+
+// Driving mode type
+export type DrivingMode = "manual" | "automatic";

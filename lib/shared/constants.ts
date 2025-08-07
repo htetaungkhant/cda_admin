@@ -1,16 +1,23 @@
 export const API_ENDPOINTS = {
-  LOGIN: '/auth/login',
-  REFRESH_TOKEN: '/auth/refresh-token',
-  INSTRUCTORS: '/instructor/all',
-  CREATE_INSTRUCTOR: '/instructor/create',
-  UPDATE_INSTRUCTOR: '/instructor/update',
-  DELETE_INSTRUCTOR: '/instructor/delete',
+  // Auth endpoints
+  LOGIN: "/auth/login",
+  REFRESH_TOKEN: "/auth/refresh",
+
+  // Instructor endpoints
+  INSTRUCTORS: "/instructor/all",
+  CREATE_INSTRUCTOR: "/instructor/create",
+  UPDATE_INSTRUCTOR: "/instructor/update",
+  DELETE_INSTRUCTOR: "/instructor/delete",
+
+  // Course endpoints
+  GET_ALL_COURSES: "/course/all",
+  CREATE_COURSE: "/course/create",
 } as const;
 
 export const TOKEN_STORAGE_KEYS = {
-  ACCESS_TOKEN: 'access_token',
-  REFRESH_TOKEN: 'refresh_token',
-  USER_DATA: 'user_data',
+  ACCESS_TOKEN: "access_token",
+  REFRESH_TOKEN: "refresh_token",
+  USER_DATA: "user_data",
 } as const;
 
 export const AUTH_CONFIG = {
