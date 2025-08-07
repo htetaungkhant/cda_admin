@@ -1,9 +1,9 @@
-import React from 'react';
+import React from "react";
 
-import { instructorService } from '@/services/server/instructor-service';
-import type { Instructor } from '@/types/instructor';
+import { instructorService } from "@/services/server/instructor-service";
+import type { Instructor } from "@/types/instructor";
 
-import { InstructorList } from './(components)/instructor-list';
+import { InstructorList } from "./(components)/instructor-list";
 
 // Server Component with SSR data fetching
 export default async function InstructorsPage() {
@@ -13,8 +13,10 @@ export default async function InstructorsPage() {
   try {
     instructors = await instructorService.getAllInstructors();
   } catch (err) {
-    console.error('Failed to fetch instructors:', err);
-    error = 'Failed to load instructors. Please try again later.';
+    console.error("Failed to fetch instructors:", err);
+    error = "Failed to load instructors. Please try again later.";
+    // Fallback to empty array to prevent page crash
+    instructors = [];
   }
 
   return (
