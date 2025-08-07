@@ -1,6 +1,6 @@
 import React from "react";
 
-import { CourseForm } from "../(components)/course-form";
+import { CreateCourseForm } from "../(components)/create-course-form";
 
 export default function CreateCoursePage() {
   return (
@@ -11,14 +11,11 @@ export default function CreateCoursePage() {
           <h1 className="text-3xl font-bold text-gray-900">
             Create New Course
           </h1>
-          <p className="text-gray-600 mt-1">
-            Add a new driving course to the system
-          </p>
         </div>
       </div>
 
       {/* Form Component */}
-      <CourseForm />
+      <CreateCourseForm />
     </div>
   );
 }

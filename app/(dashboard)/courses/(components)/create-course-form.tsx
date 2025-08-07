@@ -43,7 +43,7 @@ interface CourseFormProps {
   onCancel?: () => void;
 }
 
-export function CourseForm({ onSuccess, onCancel }: CourseFormProps) {
+export function CreateCourseForm({ onSuccess, onCancel }: CourseFormProps) {
   const router = useRouter();
   const { loading, error, execute } = useAsyncOperation();
   const [descriptions, setDescriptions] = useState<string[]>([""]);
