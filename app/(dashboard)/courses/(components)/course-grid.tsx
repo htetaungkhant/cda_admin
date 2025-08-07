@@ -2,8 +2,9 @@ import React from "react";
 
 import Link from "next/link";
 
-import { Plus } from "lucide-react";
+import { Edit, Plus, Trash2 } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -14,11 +15,14 @@ import {
 import { cn, primaryPriceLabel, secondaryPriceLabel } from "@/lib/shared/utils";
 import type { Course } from "@/types/course";
 
+import { DeleteCourseDialog } from "./delete-course-dialog";
+
 interface CourseGridProps {
   courses: Course[];
+  onCourseDeleted?: () => void;
 }
 
-export function CourseGrid({ courses }: CourseGridProps) {
+export function CourseGrid({ courses, onCourseDeleted }: CourseGridProps) {
   if (courses.length === 0) {
     return (
       <div className="bg-gray-50 border border-gray-200 text-gray-700 px-4 py-3 rounded-lg text-center">
@@ -30,86 +34,81 @@ export function CourseGrid({ courses }: CourseGridProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
       {courses.map((course) => (
-        <Link key={course.id} href={`/courses/${course.id}`} className="group">
-          <Card className="hover:border-primary transition-colors">
-            <CardHeader>
-              <CardTitle className="text-xl font-semibold group-hover:text-primary transition-colors">
-                {course.name}
-              </CardTitle>
-              <CardDescription className="capitalize">
-                {course.drivingMode}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                <div className="flex justify-between">
-                  <span className="text-sm text-gray-600">Category:</span>
-                  <span
-                    className={cn(
-                      "text-sm font-medium",
-                      course.category === "intensive"
-                        ? "text-red-600"
-                        : course.category === "bulk booking"
-                        ? "text-blue-600"
-                        : "text-green-600"
-                    )}
-                  >
-                    {course.category}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-sm text-gray-600">
-                    {primaryPriceLabel(course.category)}:
-                  </span>
-                  <span className="text-sm font-medium">
-                    £{course.primaryPrice}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-sm text-gray-600">
-                    {secondaryPriceLabel(course.category)}:
-                  </span>
-                  <span className="text-sm font-medium">
-                    £{course.secondaryPrice}
-                  </span>
-                </div>
+        <Card
+          key={course.id}
+          className="pb-3 group hover:border-primary transition-colors"
+        >
+          <CardHeader className="pb-3">
+            <CardTitle className="text-xl font-semibold group-hover:text-primary transition-colors">
+              {course.name}
+            </CardTitle>
+            <CardDescription className="capitalize mt-1">
+              {course.drivingMode}
+            </CardDescription>
+          </CardHeader>
 
-                {/* Show additional fields if they exist */}
-                {/* {course.timeInHours && (
-                <div className="flex justify-between">
-                  <span className="text-sm text-gray-600">Duration:</span>
-                  <span className="text-sm font-medium">
-                    {course.timeInHours} hours
-                  </span>
-                </div>
-              )} */}
-
-                {/* Show experience requirement if it exists */}
-                {/* {course.experience && (
-                <div className="pt-2 border-t">
-                  <span className="text-xs text-gray-500">
-                    Required: {course.experience}
-                  </span>
-                </div>
-              )} */}
-
-                {/* Show description list if it exists */}
-                {/* {course.descriptionList && course.descriptionList.length > 0 && (
-                <div className="pt-2 border-t">
-                  <span className="text-xs text-gray-600 block mb-1">
-                    Description:
-                  </span>
-                  <ul className="text-xs text-gray-500 space-y-1">
-                    {course.descriptionList.map((desc, index) => (
-                      <li key={index}>• {desc}</li>
-                    ))}
-                  </ul>
-                </div>
-              )} */}
+          <CardContent className="pb-0">
+            <div className="space-y-3">
+              <div className="flex justify-between">
+                <span className="text-sm text-gray-600">Category:</span>
+                <span
+                  className={cn(
+                    "text-sm font-medium",
+                    course.category === "intensive"
+                      ? "text-red-600"
+                      : course.category === "bulk booking"
+                      ? "text-blue-600"
+                      : "text-green-600"
+                  )}
+                >
+                  {course.category}
+                </span>
               </div>
-            </CardContent>
-          </Card>
-        </Link>
+              <div className="flex justify-between">
+                <span className="text-sm text-gray-600">
+                  {primaryPriceLabel(course.category)}:
+                </span>
+                <span className="text-sm font-medium">
+                  £{course.primaryPrice}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-sm text-gray-600">
+                  {secondaryPriceLabel(course.category)}:
+                </span>
+                <span className="text-sm font-medium">
+                  £{course.secondaryPrice}
+                </span>
+              </div>
+            </div>
+          </CardContent>
+
+          {/* Action Buttons at Bottom */}
+          <div className="px-6">
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-100">
+              <Link href={`/courses/${course.id}`}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="cursor-pointer text-blue-600 border-blue-200 hover:text-blue-700 hover:bg-blue-50 hover:border-blue-300"
+                >
+                  <Edit className="h-4 w-4 mr-2" />
+                  Edit
+                </Button>
+              </Link>
+              <DeleteCourseDialog course={course} onSuccess={onCourseDeleted}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="cursor-pointer text-red-600 border-red-200 hover:text-red-700 hover:bg-red-50 hover:border-red-300"
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Delete
+                </Button>
+              </DeleteCourseDialog>
+            </div>
+          </div>
+        </Card>
       ))}
 
       {/* Add New Course Card */}

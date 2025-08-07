@@ -28,4 +28,13 @@ export const courseService = {
       throw error;
     }
   },
+
+  async deleteCourse(id: string): Promise<void> {
+    try {
+      await apiClient.delete(API_ENDPOINTS.DELETE_COURSE, { id });
+    } catch (error) {
+      console.error("Failed to delete course:", error);
+      throw error;
+    }
+  },
 };
