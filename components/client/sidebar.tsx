@@ -121,9 +121,12 @@ export function Sidebar() {
         )}
       >
         {/* Logo Section */}
-        <div className="flex items-center justify-center h-20 px-4 border-b border-gray-200">
-          <div className="flex items-center space-x-3">
-            <div className="w-12 h-12 rounded-lg overflow-hidden flex items-center justify-center bg-white">
+        <div className="flex items-center justify-center py-4">
+          <div className="flex flex-col items-center space-y-3">
+            <Link
+              href="/welcome"
+              className="w-12 h-12 rounded-lg overflow-hidden flex items-center justify-center bg-white hover:scale-110 transition-transform duration-200"
+            >
               <Image
                 src="/logo-white-bg.jpg"
                 alt="Cambridge Driving Academy Logo"
@@ -131,9 +134,14 @@ export function Sidebar() {
                 height={48}
                 className="object-contain"
               />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-lg font-bold text-gray-900">CDA Admin</span>
+            </Link>
+            <div className="flex flex-col items-center">
+              <Link
+                href="/welcome"
+                className="text-lg font-bold text-gray-900 hover:underline"
+              >
+                CDA Admin
+              </Link>
               <span className="text-xs text-gray-500">
                 Cambridge Driving Academy
               </span>
@@ -141,9 +149,11 @@ export function Sidebar() {
           </div>
         </div>
 
+        <Separator />
+
         {/* Navigation Section */}
-        <nav className="flex-1 px-4 py-6 space-y-2">
-          <div className="space-y-1">
+        <nav className="flex-1">
+          <div className="space-y-1 px-4 py-4">
             {menuItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -170,7 +180,7 @@ export function Sidebar() {
             })}
           </div>
 
-          <Separator className="my-4" />
+          <Separator />
         </nav>
 
         {/* Logout Section */}
