@@ -35,13 +35,7 @@ export function CourseGrid({ courses, onCourseDeleted }: CourseGridProps) {
               <CardTitle className="text-lg font-semibold transition-colors uppercase">
                 {course.name}
               </CardTitle>
-              <CardDescription
-                className={cn(
-                  "capitalize",
-                  course.drivingMode === "manual" && "text-yellow-500",
-                  course.drivingMode === "automatic" && "text-green-500"
-                )}
-              >
+              <CardDescription className={cn("capitalize text-green-500")}>
                 {course.drivingMode}
               </CardDescription>
             </CardHeader>

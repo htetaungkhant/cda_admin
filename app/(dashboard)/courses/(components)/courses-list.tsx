@@ -8,10 +8,12 @@ import { useAsyncOperation } from "@/hooks/use-auth";
 import { courseService } from "@/services/server/course-service";
 import type { Course } from "@/types/course";
 
+import { CourseFilter } from "./course-filter";
 import { CourseGrid } from "./course-grid";
 
 export function CoursesList() {
   const [courses, setCourses] = useState<Course[]>([]);
+  const [filteredCourses, setFilteredCourses] = useState<Course[]>([]);
   const { loading, error, execute } = useAsyncOperation();
 
   const loadCourses = React.useCallback(async () => {
@@ -19,6 +21,7 @@ export function CoursesList() {
       await execute(async () => {
         const data = await courseService.getAllCourses();
         setCourses(data);
+        setFilteredCourses(data);
       });
     } catch (err) {
       toast.error("Failed to load courses. Please try again.");
@@ -35,6 +38,10 @@ export function CoursesList() {
     loadCourses();
   };
 
+  const handleFilterChange = (list: Course[]) => {
+    setFilteredCourses(list);
+  };
+
   if (loading && courses.length === 0) {
     return (
       <div className="flex items-center justify-center py-12">
@@ -49,10 +56,22 @@ export function CoursesList() {
   if (error && courses.length === 0) {
     return (
       <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
-        {typeof error === "string" ? error : "Failed to load courses. Please try again later."}
+        {typeof error === "string"
+          ? error
+          : "Failed to load courses. Please try again later."}
       </div>
     );
   }
 
-  return <CourseGrid courses={courses} onCourseDeleted={handleCourseDeleted} />;
+  return (
+    <>
+      <div className="flex w-full">
+        <CourseFilter courses={courses} onFilterChange={handleFilterChange} />
+      </div>
+      <CourseGrid
+        courses={filteredCourses}
+        onCourseDeleted={handleCourseDeleted}
+      />
+    </>
+  );
 }
