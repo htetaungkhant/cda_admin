@@ -2,8 +2,9 @@ import React from "react";
 
 import { redirect } from "next/navigation";
 
-import { LoginForm } from "@/app/login/(components)/login-form";
 import { isAuthenticatedServer } from "@/lib/server/server-auth";
+
+import { LoginForm } from "./(components)/login-form";
 
 // Server Component - SSR for authentication check
 export default async function LoginPage() {
