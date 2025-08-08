@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/api/proxy/:path*",
-        destination: "http://13.41.56.230/:path*",
+        destination: `${process.env.NEXT_PUBLIC_API_HOST}/:path*`,
       },
     ];
   },

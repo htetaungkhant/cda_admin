@@ -29,29 +29,35 @@ export function CourseGrid({ courses, onCourseDeleted }: CourseGridProps) {
         courses.map((course) => (
           <Card
             key={course.id}
-            className="pb-3 group hover:border-primary transition-colors"
+            className="pb-3 hover:border-primary transition-colors gap-3"
           >
-            <CardHeader className="pb-3">
-              <CardTitle className="text-xl font-semibold group-hover:text-primary transition-colors">
+            <CardHeader className="pb-3 gap-1">
+              <CardTitle className="text-lg font-semibold transition-colors uppercase">
                 {course.name}
               </CardTitle>
-              <CardDescription className="capitalize mt-1">
+              <CardDescription
+                className={cn(
+                  "capitalize",
+                  course.drivingMode === "manual" && "text-yellow-500",
+                  course.drivingMode === "automatic" && "text-green-500"
+                )}
+              >
                 {course.drivingMode}
               </CardDescription>
             </CardHeader>
 
-            <CardContent className="pb-0">
+            <CardContent className="flex-1 flex flex-col justify-end pb-0">
               <div className="space-y-3">
                 <div className="flex justify-between">
                   <span className="text-sm text-gray-600">Category:</span>
                   <span
                     className={cn(
-                      "text-sm font-medium capitalize",
-                      course.category === "intensive"
-                        ? "text-red-600"
-                        : course.category === "bulk booking"
-                        ? "text-blue-600"
-                        : "text-green-600"
+                      "text-sm font-medium capitalize"
+                      // course.category === "intensive"
+                      //   ? "text-red-600"
+                      //   : course.category === "bulk booking"
+                      //   ? "text-blue-600"
+                      //   : "text-green-600"
                     )}
                   >
                     {course.category}
@@ -62,7 +68,10 @@ export function CourseGrid({ courses, onCourseDeleted }: CourseGridProps) {
                     {primaryPriceLabel(course.category)}:
                   </span>
                   <span className="text-sm font-medium">
-                    £{course.primaryPrice}
+                    {new Intl.NumberFormat("en-GB", {
+                      style: "currency",
+                      currency: "GBP",
+                    }).format(course.primaryPrice)}
                   </span>
                 </div>
                 <div className="flex justify-between">
@@ -70,7 +79,10 @@ export function CourseGrid({ courses, onCourseDeleted }: CourseGridProps) {
                     {secondaryPriceLabel(course.category)}:
                   </span>
                   <span className="text-sm font-medium">
-                    £{course.secondaryPrice}
+                    {new Intl.NumberFormat("en-GB", {
+                      style: "currency",
+                      currency: "GBP",
+                    }).format(course.secondaryPrice)}
                   </span>
                 </div>
               </div>
