@@ -23,6 +23,7 @@ export const createInstructorSchema = z.object({
   description: z
     .string()
     .min(1, "Description is required")
+    .min(10, "Description must be at least 10 characters")
     .max(1000, "Description must be less than 1000 characters"),
   link: z
     .string()
@@ -55,6 +56,7 @@ export const updateInstructorSchema = z.object({
   description: z
     .string()
     .min(1, "Description is required")
+    .min(10, "Description must be at least 10 characters")
     .max(1000, "Description must be less than 1000 characters"),
   link: z
     .string()
