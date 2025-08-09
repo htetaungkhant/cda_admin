@@ -20,7 +20,7 @@ export function ServerWelcomeContent({ user }: ServerWelcomeContentProps) {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         <Card>
           <CardHeader>
             <CardTitle className="text-lg font-semibold text-gray-900">
