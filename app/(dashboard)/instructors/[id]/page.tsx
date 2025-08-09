@@ -5,6 +5,8 @@ import type { Instructor } from "@/types/instructor";
 
 import { InstructorForm } from "../(components)/instructor-form";
 
+export const dynamic = 'force-dynamic';
+
 interface EditInstructorPageProps {
   params: Promise<{
     id: string;

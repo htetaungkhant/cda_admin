@@ -36,7 +36,7 @@ import {
   type CreateInstructorFormData,
   type UpdateInstructorFormData,
 } from "@/lib/shared/validations";
-import { instructorService } from "@/services/server/instructor-service";
+import { instructorService } from "@/services/client/instructor-service";
 import type { Instructor } from "@/types/instructor";
 
 interface InstructorFormProps {

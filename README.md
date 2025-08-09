@@ -63,8 +63,11 @@ All files must follow the exact 4-group import structure:
    
    Update the `.env.local` file with your API configuration:
    ```env
-   NEXT_PUBLIC_API_URL=https://your-api-domain.com
-   NEXT_PUBLIC_API_KEY=your-api-key-here
+  # Client calls the local proxy only
+  NEXT_PUBLIC_API_URL=/api/proxy
+  # Server-only secrets
+  API_HOST=https://your-api-domain.com
+  API_KEY=your-api-key-here
    NODE_ENV=development
    ```
 
@@ -241,7 +244,7 @@ This project follows the [SOLID principles](./DEVELOPER_INSTRUCTIONS.md) and mod
 
 ## API Integration
 
-The application is designed to work with any backend API that follows the authentication contract shown above. Update the `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_API_KEY` environment variables to point to your API server.
+The application is designed to work with any backend API that follows the authentication contract shown above. The client should call the local proxy (`NEXT_PUBLIC_API_URL=/api/proxy`). Configure `API_HOST` and `API_KEY` on the server (in `.env.local`) so the proxy attaches credentials securely.
 
 ### Required Headers
 All API requests will automatically include:

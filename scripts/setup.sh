@@ -18,8 +18,9 @@ if [ ! -f .env.local ]; then
     echo "⚙️  Creating environment file..."
     cp .env.local.example .env.local
     echo "📝 Please update .env.local with your API configuration:"
-    echo "   - NEXT_PUBLIC_API_URL: Your API server URL"
-    echo "   - NEXT_PUBLIC_API_KEY: Your API key for authentication"
+    echo "   - NEXT_PUBLIC_API_URL: /api/proxy"
+    echo "   - API_HOST: Your upstream API host URL (server-only)"
+    echo "   - API_KEY: Your upstream API key (server-only)"
 fi
 
 # Clear Next.js cache

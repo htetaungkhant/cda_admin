@@ -5,6 +5,8 @@ import type { Instructor } from "@/types/instructor";
 
 import { InstructorList } from "./(components)/instructor-list";
 
+export const dynamic = "force-dynamic";
+
 // Server Component with SSR data fetching
 export default async function InstructorsPage() {
   let instructors: Instructor[] = [];

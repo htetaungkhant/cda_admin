@@ -43,21 +43,23 @@ Before writing any new code, you MUST:
 
 ```typescript
 // ❌ WRONG: Creating without checking existing codebase
-// Don't create this without first checking if UserCard already exists
-const NewUserDisplay = ({ user }) => {
-  return <div>{user.name}</div>;
+// Don't create this without first checking if InstructorCard already exists
+const NewInstructorDisplay = ({ instructor }) => {
+  return <div>{instructor.name}</div>;
 };
 
 // ✅ CORRECT: After checking codebase, extend existing patterns
-// Found existing UserCard in components/server/UserCard.tsx
-import { UserCard } from '@/components/server/UserCard';
+// Found existing InstructorCard in components/ui/card.tsx
+import { Card } from '@/components/ui/card';
 
 // Extend the existing component instead of creating from scratch
-const EnhancedUserCard = ({ user, showActions = false }) => {
+const EnhancedInstructorCard = ({ instructor, showActions = false }) => {
   return (
-    <UserCard user={user}>
-      {showActions && <UserActions userId={user.id} />}
-    </UserCard>
+    <Card>
+      <div>{instructor.name}</div>
+      <div>{instructor.drivingMode}</div>
+      {showActions && <InstructorActions instructorId={instructor.id} />}
+    </Card>
   );
 };
 ```
@@ -386,7 +388,7 @@ import { InstructorFilter } from './(components)/instructor-filter';
 // ✅ CORRECT: Shared component usage
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Header } from '@/components/layout/header';
+import { Header } from '@/components/client/header';
 
 // ❌ INCORRECT: Don't put page-specific components in global folder
 import { InstructorList } from '@/components/client/instructor-list'; // Wrong!
@@ -407,36 +409,49 @@ app/
 │       └── page.tsx       # Server Component registration
 ├── (dashboard)/           # Protected route group
 │   ├── layout.tsx         # Server Component layout with data fetching
-│   ├── page.tsx          # Server Component dashboard
-│   ├── users/
-│   │   ├── page.tsx      # Server Component user list with SSR
+│   ├── bookings/
+│   │   └── page.tsx      # Server Component bookings page
+│   ├── contact/
+│   │   └── page.tsx      # Server Component contact page
+│   ├── courses/
+│   │   ├── page.tsx      # Server Component course list with SSR
 │   │   ├── (components)/  # Page-specific components (route group)
-│   │   │   ├── user-list.tsx      # Client Component for user list
-│   │   │   └── user-filter.tsx    # Client Component for filtering
-│   │   └── [id]/
-│   │       ├── page.tsx  # Dynamic Server Component with SSR
-│   │       └── (components)/
-│   │           └── user-profile.tsx
+│   │   │   ├── course-grid.tsx        # Client Component for course display
+│   │   │   ├── courses-list.tsx       # Client Component for course list
+│   │   │   ├── create-course-form.tsx # Client Component for course creation
+│   │   │   ├── delete-course-dialog.tsx # Client Component for deletion
+│   │   │   └── course-filter.tsx      # Client Component for filtering
+│   │   ├── [id]/
+│   │   │   └── page.tsx  # Dynamic Server Component with SSR
+│   │   └── create/
+│   │       └── page.tsx  # Server Component create course
 │   ├── instructors/
 │   │   ├── page.tsx      # Server Component instructor list with SSR
 │   │   ├── (components)/ # Page-specific components (route group)
 │   │   │   ├── instructor-list.tsx    # Client Component for instructor list
-│   │   │   └── instructor-filter.tsx  # Client Component for filtering
+│   │   │   ├── instructor-filter.tsx  # Client Component for filtering
+│   │   │   └── instructor-form.tsx    # Client Component for CRUD operations
+│   │   ├── [id]/
+│   │   │   ├── page.tsx  # Dynamic Server Component with SSR
+│   │   │   └── not-found.tsx # 404 for missing instructors
 │   │   └── create/
 │   │       └── page.tsx  # Server Component create instructor
-│   └── settings/
-│       └── page.tsx      # Server Component settings
-├── api/                   # API routes for Server Actions
-│   ├── auth/
-│   │   └── route.ts      # Authentication API endpoints
-│   └── users/
-│       └── route.ts      # User management API
+│   └── welcome/
+│       └── page.tsx      # Server Component welcome dashboard
+├── api/                   # API routes and proxy
+│   └── proxy/
+│       └── [...path]/
+│           └── route.ts  # Server-side proxy route for secure API calls
+├── login/
+│   ├── page.tsx          # Server Component login page
+│   └── (components)/
+│       └── login-form.tsx # Client Component login form
 ├── globals.css
-├── layout.tsx            # Root Server Component layout
+├── layout.tsx            # Root Server Component layout with providers
 ├── loading.tsx           # Global loading UI for Suspense
 ├── error.tsx            # Global error boundary
 ├── not-found.tsx        # 404 page with SSR
-└── page.tsx             # Home page Server Component
+└── page.tsx             # Home page Server Component (redirects to welcome)
 
 components/
 ├── ui/                   # Shadcn UI components (Server Components when possible)
@@ -444,59 +459,64 @@ components/
 │   ├── card.tsx        # Server Component by default
 │   ├── input.tsx       # Client Component (interactive)
 │   ├── form.tsx        # Client Component (interactive)
-│   └── index.ts        # Barrel exports
+│   ├── alert-dialog.tsx # Client Component (interactive)
+│   ├── skeleton.tsx    # Server Component loading states
+│   ├── pagination.tsx  # Client Component (interactive)
+│   ├── sonner.tsx      # Client Component (toast notifications)
+│   └── error-display.tsx # Error display component
 ├── server/              # Server-only components (shared across pages)
-│   ├── UserCard.tsx    # Server Component for user display
-│   ├── DataTable.tsx   # Server Component for data tables
-│   └── StatCards.tsx   # Server Component for statistics
+│   └── server-welcome-content.tsx # Server Component for welcome content
 ├── client/              # Client-only components (shared across pages)
-│   ├── InteractiveForm.tsx  # 'use client' form components
-│   ├── ClientSearch.tsx     # 'use client' search with state
-│   └── NotificationToast.tsx # 'use client' notifications
-├── forms/               # Form compositions (mostly Client Components)
-├── layout/             # Layout components (Server Components)
-└── features/           # Feature-specific components (mix of Server/Client)
+│   ├── client-welcome-wrapper.tsx # Client wrapper for welcome
+│   ├── header.tsx              # Client Component header with interactions
+│   ├── sidebar.tsx             # Client Component navigation sidebar
+│   ├── protected-route.tsx     # Client Component route protection
+│   └── token-monitor.tsx       # Client Component auth monitoring
+├── features/            # Feature-specific components (currently empty)
+└── forms/              # Form compositions (currently empty)
 
 # Page-specific components use (components) folders:
-# app/(dashboard)/instructors/(components)/
-# app/(dashboard)/users/(components)/
-# These are co-located with their pages and not shared
+# app/(dashboard)/instructors/(components)/ - InstructorList, InstructorFilter, InstructorForm
+# app/(dashboard)/courses/(components)/ - CourseGrid, CoursesList, CreateCourseForm, DeleteCourseDialog, CourseFilter
+# app/login/(components)/ - LoginForm
+# These are co-located with their pages and not shared globally
 
 lib/
 ├── server/             # Server-only utilities
-│   ├── auth.ts        # Server-side authentication
-│   ├── db.ts         # Database utilities
-│   └── cache.ts      # Server-side caching
+│   ├── env.ts         # Server-only environment validation
+│   └── server-auth.ts # Server-side authentication utilities
 ├── client/            # Client-only utilities
-│   ├── local-storage.ts
-│   └── client-utils.ts
+│   └── token-storage.ts # Client-side token storage
 ├── shared/            # Shared utilities (isomorphic)
 │   ├── utils.ts      # General utilities
 │   ├── validations.ts # Zod schemas
-│   └── constants.ts  # App constants
-└── env.ts            # Environment validation
+│   ├── constants.ts  # App constants
+│   └── env.ts        # Public environment validation
+└── env.ts            # DEPRECATED - Use lib/shared/env.ts
 
 hooks/                 # Client-side hooks only
-├── use-auth.ts       # Client-side auth state
-├── use-local-storage.ts
-└── use-api.ts        # Client-side API calls
+└── use-auth.tsx      # Authentication context and hooks
 
-types/                  # Shared exported types only
+types/                 # Shared exported types only
 ├── api.ts           # Shared API type definitions exported across modules
 ├── auth.ts          # Shared authentication types exported across modules
-├── user.ts          # Shared user types exported across modules
+├── course.ts        # Course-related types
+├── instructor.ts    # Instructor-related types
 └── global.ts        # Global type definitions used throughout the app
                      # Note: Local types should remain in their respective files
 
 services/
-├── server/          # Server-side services
-│   ├── auth-service.ts    # Server-side auth logic
-│   ├── user-service.ts    # Server-side user operations
-│   └── email-service.ts   # Server-side email sending
-├── client/          # Client-side services
-│   └── api-client.ts      # Client-side API wrapper
-└── shared/          # Shared services
-    └── validation-service.ts
+├── server/          # Server-side services (SSR data fetching)
+│   ├── course-service.ts      # Server-side course operations (client-safe)
+│   └── instructor-service.ts  # Server-side instructor operations (SSR with cookies)
+├── client/          # Client-side services (browser operations)
+│   ├── api-client.ts         # HTTP client with proxy integration
+│   └── instructor-service.ts # Client-side instructor CRUD operations
+└── shared/          # Shared services (isomorphic)
+    └── auth-service.ts       # Authentication service logic
+
+providers/           # React context providers
+└── client-providers.tsx      # Auth and other client providers
 ```
 
 ### Type Organization Strategy
@@ -619,7 +639,13 @@ export interface Instructor {
   id: string;
   name: string;
   email: string;
-  specializations: string[];
+  drivingMode: 'manual' | 'automatic';
+  description: string;
+  link: string;
+  image: {
+    image: string;
+  };
+  noOfBookings: number;
 }
 
 // app/(dashboard)/instructors/page.tsx
@@ -636,12 +662,12 @@ export interface InstructorCardProps {
 }
 
 // ✅ CORRECT: Local component props
-// components/InstructorCard.tsx
+// app/(dashboard)/instructors/(components)/instructor-list.tsx
 import { Instructor } from '@/types/instructor';
 
 interface InstructorCardProps { // Local to this component
   instructor: Instructor;
-  onEdit: () => void;
+  onDelete: (instructorId: string) => void;
   className?: string;
 }
 ```
@@ -650,35 +676,25 @@ interface InstructorCardProps { // Local to this component
 
 #### 1. Server Component Data Fetching (Preferred)
 ```typescript
-// Server Component with direct database/API access
+// Server Component with direct API access via proxy
 import React from 'react';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { userService } from '@/services/server/user-service';
+import { instructorService } from '@/services/server/instructor-service';
 
 // This runs on the server, providing SEO and performance benefits
-async function UserDashboard() {
-  // Direct server-side data fetching
-  const users = await userService.getAllUsers();
-  const stats = await userService.getDashboardStats();
+async function InstructorDashboard() {
+  // Direct server-side data fetching with authentication
+  const instructors = await instructorService.getAllInstructors();
   
   return (
     <div className="grid gap-6 md:grid-cols-2">
       <Card>
         <CardHeader>
-          <CardTitle>Total Users</CardTitle>
+          <CardTitle>Total Instructors</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-3xl font-bold">{users.length}</p>
-        </CardContent>
-      </Card>
-      
-      <Card>
-        <CardHeader>
-          <CardTitle>Active Sessions</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-3xl font-bold">{stats.activeSessions}</p>
+          <p className="text-3xl font-bold">{instructors.length}</p>
         </CardContent>
       </Card>
     </div>
@@ -691,28 +707,28 @@ async function UserDashboard() {
 import React from 'react';
 
 import { Card } from '@/components/ui/card';
-import { blogService } from '@/services/server/blog-service';
+import { courseService } from '@/services/server/course-service';
 
 // Static generation with Incremental Static Regeneration
 export const revalidate = 3600; // Revalidate every hour
 
-async function BlogPost({ params }: { params: { slug: string } }) {
-  const post = await blogService.getPostBySlug(params.slug);
+async function CoursePage({ params }: { params: { id: string } }) {
+  const course = await courseService.getCourseById(params.id);
   
   return (
     <article>
-      <h1>{post.title}</h1>
-      <p>{post.content}</p>
+      <h1>{course.title}</h1>
+      <p>{course.description}</p>
     </article>
   );
 }
 
 // Generate static paths at build time
 export async function generateStaticParams() {
-  const posts = await blogService.getAllPosts();
+  const courses = await courseService.getAllCourses();
   
-  return posts.map((post) => ({
-    slug: post.slug,
+  return courses.map((course) => ({
+    id: course.id,
   }));
 }
 ```
@@ -728,23 +744,22 @@ export async function generateStaticParams() {
 import React, { Suspense } from 'react';
 
 import { Card } from '@/components/ui/card';
-import { UserListView } from '@/components/server/UserListView';
-import { UserListSkeleton } from '@/components/ui/UserListSkeleton';
-import { userService } from '@/services/server/user-service';
+import { InstructorListView } from '@/components/server/InstructorListView';
+import { InstructorListSkeleton } from '@/components/ui/InstructorListSkeleton';
+import { instructorService } from '@/services/server/instructor-service';
 
-async function UserManagementContainer() {
-  const users = await userService.getUsers();
-  const stats = await userService.getUserStats();
+async function InstructorManagementContainer() {
+  const instructors = await instructorService.getAllInstructors();
   
   return (
     <div className="space-y-6">
       <Card className="p-6">
-        <h2 className="text-2xl font-bold">User Management</h2>
-        <p>Total users: {users.length}</p>
+        <h2 className="text-2xl font-bold">Instructor Management</h2>
+        <p>Total instructors: {instructors.length}</p>
       </Card>
       
-      <Suspense fallback={<UserListSkeleton />}>
-        <UserListView users={users} stats={stats} />
+      <Suspense fallback={<InstructorListSkeleton />}>
+        <InstructorListView instructors={instructors} />
       </Suspense>
     </div>
   );
@@ -755,29 +770,24 @@ import React from 'react';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Instructor } from '@/types/instructor';
 
-interface User {
-  id: string;
-  name: string;
-  email: string;
-  status: 'active' | 'inactive';
-}
-
-function UserListView({ users, stats }: { users: User[]; stats: any }) {
+function InstructorListView({ instructors }: { instructors: Instructor[] }) {
   return (
     <div className="grid gap-4">
-      {users.map(user => (
-        <Card key={user.id}>
+      {instructors.map(instructor => (
+        <Card key={instructor.id}>
           <CardHeader>
             <CardTitle className="flex items-center justify-between">
-              {user.name}
-              <Badge variant={user.status === 'active' ? 'default' : 'secondary'}>
-                {user.status}
+              {instructor.name}
+              <Badge variant={instructor.status === 'active' ? 'default' : 'secondary'}>
+                {instructor.status}
               </Badge>
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground">{user.email}</p>
+            <p className="text-sm text-muted-foreground">{instructor.email}</p>
+            <p className="text-sm">Mode: {instructor.drivingMode}</p>
           </CardContent>
         </Card>
       ))}
@@ -842,109 +852,485 @@ async function UserPage({ params }: { params: { id: string } }) {
 
 ## Security Best Practices with SSR
 
-### 1. Server-Side Authentication & Authorization
+### 1. Server-Side Proxy Architecture
 
-**Leverage SSR for secure authentication with better performance and security:**
+**This project implements a secure proxy pattern to protect API secrets:**
 
 ```typescript
-// Server-side authentication validation
-import { NextRequest } from 'next/server';
-import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
+// app/api/proxy/[...path]/route.ts - Server-side proxy route
+import { serverEnv } from "@/lib/server/env";
 
-import { jwtVerify } from 'jose';
-
-import { authService } from '@/services/server/auth-service';
-
-// Middleware for route protection (runs on server)
-export async function middleware(request: NextRequest) {
-  const token = request.cookies.get('auth-token')?.value;
+async function handle(req: Request, path: string[]) {
+  const { API_HOST, API_KEY } = serverEnv;
   
-  if (!token) {
-    return redirect('/login');
+  if (!API_KEY) {
+    console.warn('API_KEY not configured - requests may fail');
+    return new Response('API configuration error', { status: 500 });
   }
   
-  try {
-    const { payload } = await jwtVerify(
-      new TextEncoder().encode(token),
-      new TextEncoder().encode(process.env.JWT_SECRET!)
-    );
+  // Build upstream URL
+  const pathString = path.join('/');
+  const url = `${API_HOST}/${pathString}`;
+  
+  // Forward request with injected API key
+  const response = await fetch(url, {
+    method: req.method,
+    headers: {
+      ...Object.fromEntries(req.headers.entries()),
+      'x-api-key': API_KEY, // Inject secret server-side
+    },
+    body: req.body,
+    duplex: 'half' as const,
+  });
+  
+  return new Response(response.body, {
+    status: response.status,
+    headers: response.headers,
+  });
+}
+
+// Client-side API client (no secrets exposed)
+import { env } from '@/lib/shared/env';
+
+class ApiClient {
+  private baseURL: string;
+
+  constructor() {
+    // Always call the local proxy route; secrets are injected server-side
+    this.baseURL = env.NEXT_PUBLIC_API_URL; // "/api/proxy"
+  }
+
+  async request(endpoint: string, options: RequestInit = {}) {
+    const url = `${this.baseURL}${endpoint}`;
     
-    // Token is valid, continue
-    return NextResponse.next();
+    // Only send authorization token, no API key
+    const config: RequestInit = {
+      headers: {
+        "Content-Type": "application/json",
+        ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
+        ...options.headers,
+      },
+      ...options,
+    };
+
+    return fetch(url, config);
+  }
+}
+```
+
+### 2. Environment Variable Security
+
+**Separate public and server-only environment variables:**
+
+```typescript
+// lib/shared/env.ts - Public environment variables
+import { z } from "zod";
+
+const publicEnvSchema = z.object({
+  NEXT_PUBLIC_API_URL: z.string().min(1, "API URL is required"),
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+});
+
+export const env = publicEnvSchema.parse({
+  NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
+  NODE_ENV: process.env.NODE_ENV,
+});
+
+// lib/server/env.ts - Server-only environment variables
+import { z } from "zod";
+
+const serverEnvSchema = z.object({
+  API_HOST: z.string().url("Invalid API host URL"),
+  API_KEY: z.string().min(1, "API key is required"),
+});
+
+export const serverEnv = serverEnvSchema.parse({
+  API_HOST: process.env.API_HOST,
+  API_KEY: process.env.API_KEY,
+});
+
+// .env.local configuration
+NEXT_PUBLIC_API_URL=/api/proxy  # Public - points to proxy
+API_HOST=https://your-api.com   # Server-only - actual API host
+API_KEY=your-secret-key         # Server-only - never exposed to client
+```
+
+### 3. API Proxy Architecture & Security
+
+**CRITICAL: This project uses an API proxy pattern to keep server secrets secure:**
+
+#### Server-Side API Proxy Route
+
+The proxy route handles all external API communication with server-only secrets:
+
+```typescript
+// app/api/proxy/[...path]/route.ts - Secure API proxy
+import { NextRequest, NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import { API_HOST, API_KEY } from "@/lib/server/env";
+
+async function handleRequest(
+  request: NextRequest,
+  { params }: { params: Promise<{ path: string[] }> }
+) {
+  try {
+    const { path } = await params;
+    const cookieStore = await cookies();
+    const token = cookieStore.get("access_token")?.value;
+
+    // Build target API URL with server-only API_HOST
+    const targetUrl = `${API_HOST}/${path.join("/")}`;
+
+    // Forward request body and search params
+    const body = request.method !== "GET" ? await request.text() : undefined;
+    const url = new URL(targetUrl);
+    request.nextUrl.searchParams.forEach((value, key) => {
+      url.searchParams.append(key, value);
+    });
+
+    // Inject server-only API_KEY and forward user token
+    const headers: HeadersInit = {
+      "Content-Type": request.headers.get("content-type") || "application/json",
+      "x-api-key": API_KEY, // Server secret - never exposed to client
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    };
+
+    // Forward request to external API
+    const response = await fetch(url.toString(), {
+      method: request.method,
+      headers,
+      body,
+    });
+
+    return new NextResponse(await response.text(), {
+      status: response.status,
+      statusText: response.statusText,
+      headers: {
+        "Content-Type": response.headers.get("content-type") || "application/json",
+      },
+    });
   } catch (error) {
-    return redirect('/login');
+    console.error("Proxy request failed:", error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 }
+    );
   }
 }
 
-// Server Component with authentication
-import React from 'react';
-import { cookies } from 'next/headers';
+// Export all HTTP methods
+export const GET = handleRequest;
+export const POST = handleRequest;
+export const PUT = handleRequest;
+export const PATCH = handleRequest;
+export const DELETE = handleRequest;
+```
 
-import { Card } from '@/components/ui/card';
-import { authService } from '@/services/server/auth-service';
+#### Environment Variable Security
 
-async function ProtectedDashboard() {
-  // Server-side authentication check
-  const cookieStore = cookies();
-  const token = cookieStore.get('auth-token')?.value;
-  
-  if (!token) {
-    redirect('/login');
+Server secrets are kept separate from public configuration:
+
+```typescript
+// lib/server/env.ts - Server-only secrets
+import { z } from "zod";
+
+const serverEnvSchema = z.object({
+  API_HOST: z.string().url(),
+  API_KEY: z.string().min(1),
+});
+
+const serverEnv = serverEnvSchema.parse({
+  API_HOST: process.env.API_HOST,
+  API_KEY: process.env.API_KEY,
+});
+
+export const { API_HOST, API_KEY } = serverEnv;
+
+// lib/shared/env.ts - Public configuration
+import { z } from "zod";
+
+const publicEnvSchema = z.object({
+  NEXT_PUBLIC_API_URL: z.string().startsWith("/"),
+});
+
+const publicEnv = publicEnvSchema.parse({
+  NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
+});
+
+export const { NEXT_PUBLIC_API_URL } = publicEnv;
+```
+
+#### Client-Side API Client
+
+Client components use the proxy for all API calls:
+
+```typescript
+// services/client/api-client.ts - Uses proxy, no secrets
+import { NEXT_PUBLIC_API_URL } from "@/lib/shared/env";
+
+class ApiClient {
+  private baseURL = NEXT_PUBLIC_API_URL; // Points to /api/proxy
+
+  async get<T>(endpoint: string): Promise<T> {
+    const response = await fetch(`${this.baseURL}${endpoint}`, {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include", // Include cookies for authentication
+    });
+
+    if (!response.ok) {
+      throw new Error(`Request failed: ${response.status}`);
+    }
+
+    return response.json();
   }
-  
-  const user = await authService.validateAndGetUser(token);
-  
-  if (!user) {
-    redirect('/login');
+
+  async post<T>(endpoint: string, data: unknown): Promise<T> {
+    const response = await fetch(`${this.baseURL}${endpoint}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+      credentials: "include",
+    });
+
+    if (!response.ok) {
+      throw new Error(`Request failed: ${response.status}`);
+    }
+
+    return response.json();
   }
-  
+
+  async delete(endpoint: string, params?: Record<string, string>): Promise<void> {
+    const url = new URL(`${this.baseURL}${endpoint}`);
+    if (params) {
+      Object.entries(params).forEach(([key, value]) => {
+        url.searchParams.append(key, value);
+      });
+    }
+
+    const response = await fetch(url.toString(), {
+      method: "DELETE",
+      credentials: "include",
+    });
+
+    if (!response.ok) {
+      throw new Error(`Delete failed: ${response.status}`);
+    }
+  }
+}
+
+export const apiClient = new ApiClient();
+```
+
+#### Authentication Flow
+
+Cookie-based authentication with secure server-side validation:
+
+```typescript
+// hooks/use-auth.tsx - Client-side auth hook
+'use client';
+
+import { createContext, useContext, useEffect, useState } from 'react';
+
+interface AuthContextType {
+  user: User | null;
+  login: (credentials: LoginCredentials) => Promise<void>;
+  logout: () => Promise<void>;
+  loading: boolean;
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const login = async (credentials: LoginCredentials) => {
+    // Login through proxy - sets httpOnly cookies
+    const response = await apiClient.post('/auth/login', credentials);
+    setUser(response.user);
+  };
+
+  const logout = async () => {
+    await apiClient.post('/auth/logout', {});
+    setUser(null);
+  };
+
+  useEffect(() => {
+    // Check auth status on mount
+    const checkAuth = async () => {
+      try {
+        const userData = await apiClient.get('/auth/me');
+        setUser(userData);
+      } catch (error) {
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    checkAuth();
+  }, []);
+
   return (
-    <div>
-      <h1>Welcome, {user.name}</h1>
-      <Card>
-        <p>This content is server-rendered and secure</p>
-      </Card>
-    </div>
+    <AuthContext.Provider value={{ user, login, logout, loading }}>
+      {children}
+    </AuthContext.Provider>
   );
 }
 
-// Client-side auth hook for interactive features only
-'use client';
-
-import React, { useState, useEffect } from 'react';
-
-import { authService } from '@/services/client/auth-service';
-
-const useClientAuth = () => {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-  
-  const login = async (credentials: LoginCredentials) => {
-    const { accessToken, refreshToken } = await authService.login(credentials);
-    
-    // Store tokens securely in httpOnly cookies via API route
-    await fetch('/api/auth/set-tokens', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ accessToken, refreshToken }),
-    });
-    
-    const userData = await authService.getProfile();
-    setUser(userData);
-  };
-  
-  const logout = async () => {
-    await authService.logout();
-    await fetch('/api/auth/clear-tokens', { method: 'POST' });
-    setUser(null);
-  };
-  
-  return { user, login, logout, loading };
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuth must be used within AuthProvider');
+  }
+  return context;
 };
 ```
 
-### 2. Server-Side Input Validation & Sanitization with SSR
+#### Security Benefits
+
+1. **API Secrets Protection**: API_KEY never exposed to client bundles
+2. **Cookie Security**: httpOnly cookies prevent XSS token theft
+3. **Request Validation**: Server validates all outgoing API requests
+4. **Type Safety**: Proxy maintains type safety across client/server boundary
+5. **Error Handling**: Centralized error handling and logging
+
+### Service Architecture Patterns
+
+**CRITICAL: This project implements a dual service architecture for proper Server/Client component separation:**
+
+#### Server-Side Services (SSR Data Fetching)
+
+Server-side services handle SSR data fetching with authentication cookies:
+
+```typescript
+// services/server/instructor-service.ts - Server-only with cookies
+import { cookies, headers } from "next/headers";
+import { API_ENDPOINTS } from "@/lib/shared/constants";
+
+export const instructorService = {
+  async getAllInstructors(): Promise<Instructor[]> {
+    const cookieStore = await cookies();
+    const token = cookieStore.get("access_token")?.value;
+
+    // Build absolute URL for server-side fetch
+    const hdrs = await headers();
+    const host = hdrs.get("x-forwarded-host") ?? hdrs.get("host");
+    const proto = hdrs.get("x-forwarded-proto") ?? "http";
+    const origin = `${proto}://${host}`;
+    const url = `${origin}${process.env.NEXT_PUBLIC_API_URL}${API_ENDPOINTS.INSTRUCTORS}`;
+
+    const res = await fetch(url, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      cache: "no-store",
+    });
+
+    if (!res.ok) {
+      throw new Error(`Request failed with status ${res.status}`);
+    }
+
+    return (await res.json()) as Instructor[];
+  },
+};
+
+// Usage in Server Components (SSR pages)
+// app/(dashboard)/instructors/page.tsx
+import { instructorService } from "@/services/server/instructor-service";
+
+export const dynamic = 'force-dynamic'; // Required for cookie usage
+
+export default async function InstructorsPage() {
+  const instructors = await instructorService.getAllInstructors();
+  
+  return (
+    <div>
+      <InstructorList initialInstructors={instructors} />
+    </div>
+  );
+}
+```
+
+#### Client-Side Services (Interactive Operations)
+
+Client-side services handle CRUD operations from Client Components:
+
+```typescript
+// services/client/instructor-service.ts - Client-safe operations
+import { apiClient } from '@/services/client/api-client';
+import { API_ENDPOINTS } from '@/lib/shared/constants';
+
+export const instructorService = {
+  async getAllInstructors(): Promise<Instructor[]> {
+    // Client-side fetch through proxy
+    return await apiClient.get<Instructor[]>(API_ENDPOINTS.INSTRUCTORS);
+  },
+
+  async createInstructor(data: CreateInstructorFormData): Promise<Instructor> {
+    const formData = new FormData();
+    formData.append('name', data.name);
+    formData.append('drivingMode', data.drivingMode);
+    // ... other fields
+
+    return await apiClient.uploadFormData<Instructor>(
+      API_ENDPOINTS.CREATE_INSTRUCTOR,
+      formData
+    );
+  },
+
+  async deleteInstructor(id: string): Promise<void> {
+    await apiClient.delete(API_ENDPOINTS.DELETE_INSTRUCTOR, { id });
+  },
+};
+
+// Usage in Client Components (interactive features)
+// app/(dashboard)/instructors/(components)/instructor-list.tsx
+'use client';
+
+import { instructorService } from "@/services/client/instructor-service";
+
+export function InstructorList({ initialInstructors }: InstructorListProps) {
+  const handleDelete = async (instructorId: string) => {
+    await instructorService.deleteInstructor(instructorId);
+    // Update local state
+  };
+  
+  return (
+    <div>
+      {/* Render instructors with delete functionality */}
+    </div>
+  );
+}
+```
+
+#### Service Architecture Guidelines
+
+1. **Server Services**: Use for SSR data fetching in Server Components
+   - Import `cookies` and `headers` from `next/headers`
+   - Build absolute URLs for server-side fetch
+   - Handle authentication via cookies
+   - Mark pages as `export const dynamic = 'force-dynamic'`
+
+2. **Client Services**: Use for interactive operations in Client Components
+   - Use `apiClient` for proxy-based requests
+   - Handle browser-side authentication tokens
+   - No server-only imports (no `next/headers`)
+   - Safe for client-side usage
+
+3. **Shared Services**: Use for isomorphic operations
+   - No server-only or client-only dependencies
+   - Can be used in both environments
+   - Example: authentication logic, validation utilities
+
+**Why This Architecture?**
+- **Security**: Server services keep API secrets secure
+- **Performance**: SSR provides faster initial page loads
+- **Type Safety**: Prevents server-only imports in client bundles
+- **Maintainability**: Clear separation of concerns
 
 **Always validate on the server for security, use client validation for UX:**
 
@@ -1103,23 +1489,26 @@ const SafeHtmlContent = ({ content }: { content: string }) => {
 import React from 'react';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { blogService } from '@/services/server/blog-service';
+import { courseService } from '@/services/server/course-service';
 
 // Static generation with revalidation
 export const revalidate = 3600; // Revalidate every hour
 
-async function BlogPage() {
-  const posts = await blogService.getAllPosts();
+async function CoursesPage() {
+  const courses = await courseService.getAllCourses();
   
   return (
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {posts.map(post => (
-        <Card key={post.id}>
+      {courses.map(course => (
+        <Card key={course.id}>
           <CardHeader>
-            <CardTitle>{post.title}</CardTitle>
+            <CardTitle>{course.title}</CardTitle>
           </CardHeader>
           <CardContent>
-            <p>{post.excerpt}</p>
+            <p>{course.description}</p>
+            <p className="text-sm text-muted-foreground">
+              Duration: {course.duration} hours
+            </p>
           </CardContent>
         </Card>
       ))}
@@ -1131,24 +1520,25 @@ async function BlogPage() {
 import React, { Suspense } from 'react';
 
 import { Skeleton } from '@/components/ui/skeleton';
-import { UserList } from '@/components/server/UserList';
+import { InstructorList } from '@/components/server/InstructorList';
 
-async function UsersPage() {
+async function InstructorsPage() {
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold">Users</h1>
+      <h1 className="text-3xl font-bold">Instructors</h1>
       
-      <Suspense fallback={<UserListSkeleton />}>
-        <UserList />
+      <Suspense fallback={<InstructorListSkeleton />}>
+        <InstructorList />
       </Suspense>
     </div>
   );
 }
+}
 
-const UserListSkeleton = () => (
+const InstructorListSkeleton = () => (
   <div className="space-y-4">
-    {Array.from({ length: 5 }).map((_, i) => (
-      <Skeleton key={i} className="h-20 w-full" />
+    {Array.from({ length: 6 }).map((_, i) => (
+      <Skeleton key={i} className="h-32 w-full" />
     ))}
   </div>
 );

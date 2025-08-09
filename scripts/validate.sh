@@ -90,10 +90,10 @@ fi
 echo "⚙️  Checking environment configuration..."
 
 if [ -f ".env.local" ]; then
-    if grep -q "NEXT_PUBLIC_API_URL" .env.local && grep -q "NEXT_PUBLIC_API_KEY" .env.local; then
+    if grep -q "NEXT_PUBLIC_API_URL" .env.local && grep -q "API_HOST" .env.local && grep -q "API_KEY" .env.local; then
         echo "✅ Environment file is configured"
     else
-        echo "⚠️  Environment file exists but may need configuration (API_URL and API_KEY required)"
+        echo "⚠️  Environment file exists but may need configuration (NEXT_PUBLIC_API_URL, API_HOST and API_KEY required)"
     fi
 else
     echo "❌ Environment file missing - run: cp .env.local.example .env.local"

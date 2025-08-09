@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAsyncOperation } from "@/hooks/use-auth";
-import { instructorService } from "@/services/server/instructor-service";
+import { instructorService } from "@/services/client/instructor-service";
 import type { Instructor } from "@/types/instructor";
 
 import { InstructorFilter } from "./instructor-filter";

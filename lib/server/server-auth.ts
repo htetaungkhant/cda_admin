@@ -33,8 +33,8 @@ export async function getCurrentUserServer(): Promise<User | null> {
     
     // If no cookie, return null (user should be redirected to login)
     return null;
-  } catch (error) {
-    console.error('Error getting user from server:', error);
+  } catch {
+    // If dynamic usage prevents static rendering, just return null without logging
     return null;
   }
 }
