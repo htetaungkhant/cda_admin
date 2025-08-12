@@ -87,7 +87,7 @@ export function CourseFilter({ courses, onFilterChange }: CourseFilterProps) {
           variant={activeFilter === "manual" ? "default" : "outline"}
           className={`h-8 rounded-full px-3 text-xs sm:text-sm cursor-pointer ${
             activeFilter === "manual"
-              ? "bg-green-500 hover:bg-green-600 text-white border-primary"
+              ? "bg-primary text-white border-primary"
               : "border-gray-300 text-gray-700 hover:bg-primary/10"
           }`}
           onClick={() => applyFilter("manual")}
@@ -99,7 +99,7 @@ export function CourseFilter({ courses, onFilterChange }: CourseFilterProps) {
           variant={activeFilter === "automatic" ? "default" : "outline"}
           className={`h-8 rounded-full px-3 text-xs sm:text-sm cursor-pointer ${
             activeFilter === "automatic"
-              ? "bg-green-500 hover:bg-green-600 text-white border-primary"
+              ? "bg-primary text-white border-primary"
               : "border-gray-300 text-gray-700 hover:bg-primary/10"
           }`}
           onClick={() => applyFilter("automatic")}

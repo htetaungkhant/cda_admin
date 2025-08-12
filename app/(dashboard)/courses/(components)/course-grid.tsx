@@ -29,13 +29,18 @@ export function CourseGrid({ courses, onCourseDeleted }: CourseGridProps) {
         courses.map((course) => (
           <Card
             key={course.id}
-            className="pb-3 hover:border-primary transition-colors gap-3"
+            className={cn(
+              "pb-3 transition-colors gap-3",
+              course.drivingMode === "automatic"
+                ? "border-green-300"
+                : "border-yellow-300"
+            )}
           >
             <CardHeader className="pb-3 gap-1">
               <CardTitle className="text-lg font-semibold transition-colors uppercase">
                 {course.name}
               </CardTitle>
-              <CardDescription className={cn("capitalize text-green-500")}>
+              <CardDescription className={cn("capitalize")}>
                 {course.drivingMode}
               </CardDescription>
             </CardHeader>
