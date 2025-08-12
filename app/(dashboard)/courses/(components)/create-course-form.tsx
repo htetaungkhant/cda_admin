@@ -73,6 +73,15 @@ export function CreateCourseForm({ onSuccess, onCancel }: CourseFormProps) {
   const watchedCategory = form.watch("category");
   const isIntensive = watchedCategory === "intensive";
 
+  // Reset intensive-related fields when category changes
+  useEffect(() => {
+    form.setValue("suitability", "");
+    form.setValue("experience", "");
+    form.setValue("duration", "");
+    form.setValue("timeInHours", 0);
+    form.setValue("cardColor", "white");
+  }, [watchedCategory, form]);
+
   const onSubmit = async (data: CreateCourseFormData) => {
     try {
       // Update descriptionList with current descriptions
