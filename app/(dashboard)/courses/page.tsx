@@ -1,8 +1,24 @@
 import React from "react";
 
+import { courseService } from "@/services/server/course-service";
+import type { Course } from "@/types/course";
+
 import { CoursesList } from "./(components)/courses-list";
 
-export default function CoursesPage() {
+export const dynamic = "force-dynamic";
+
+export default async function CoursesPage() {
+  let courses: Course[] = [];
+  let error: string | null = null;
+
+  try {
+    courses = await courseService.getAllCourses();
+  } catch (err) {
+    console.error("Failed to fetch courses:", err);
+    error = "Failed to load courses. Please try again later.";
+    courses = [];
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -12,8 +28,14 @@ export default function CoursesPage() {
         </p>
       </div>
 
+      {error && (
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+          {error}
+        </div>
+      )}
+
       {/* Course List Component */}
-      <CoursesList />
+      <CoursesList initialCourses={courses} />
     </div>
   );
 }

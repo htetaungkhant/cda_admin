@@ -36,7 +36,7 @@ import {
   createCourseSchema,
   type CreateCourseFormData,
 } from "@/lib/shared/validations";
-import { courseService } from "@/services/server/course-service";
+import { courseService } from "@/services/client/course-service";
 
 interface CourseFormProps {
   onSuccess?: () => void;
@@ -81,23 +81,19 @@ export function CreateCourseForm({ onSuccess, onCancel }: CourseFormProps) {
         descriptionList: descriptions.filter((desc) => desc.trim() !== ""),
       };
 
-      let body;
-
       if (isIntensive) {
-        body = { ...updatedData };
+        // keep all fields
       } else {
-        body = {
-          ...updatedData,
-          suitability: undefined,
-          experience: undefined,
-          duration: undefined,
-          timeInHours: undefined,
-          cardColor: undefined,
-        };
+        // remove intensive-only fields
+        updatedData.suitability = undefined;
+        updatedData.experience = undefined;
+        updatedData.duration = undefined;
+        updatedData.timeInHours = undefined;
+        updatedData.cardColor = undefined;
       }
 
       await execute(async () => {
-        const result = await courseService.createCourse(body);
+        const result = await courseService.createCourse(updatedData);
         toast.success("Course created successfully!");
 
         if (onSuccess) {

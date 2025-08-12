@@ -19,7 +19,7 @@ import { DeleteCourseDialog } from "./delete-course-dialog";
 
 interface CourseGridProps {
   courses: Course[];
-  onCourseDeleted?: () => void;
+  onCourseDeleted?: (deletedCourseId?: string) => void;
 }
 
 export function CourseGrid({ courses, onCourseDeleted }: CourseGridProps) {

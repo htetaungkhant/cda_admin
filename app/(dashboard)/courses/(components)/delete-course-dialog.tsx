@@ -18,12 +18,12 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { useAsyncOperation } from "@/hooks/use-auth";
-import { courseService } from "@/services/server/course-service";
+import { courseService } from "@/services/client/course-service";
 import type { Course } from "@/types/course";
 
 interface DeleteCourseDialogProps {
   course: Course;
-  onSuccess?: () => void;
+  onSuccess?: (deletedCourseId?: string) => void;
   children?: React.ReactNode;
 }
 
@@ -40,9 +40,7 @@ export function DeleteCourseDialog({
         await courseService.deleteCourse(course.id);
         toast.success(`Course "${course.name}" deleted successfully!`);
 
-        if (onSuccess) {
-          onSuccess();
-        }
+  if (onSuccess) onSuccess(course.id);
       });
     } catch (error) {
       toast.error("Failed to delete course. Please try again.");

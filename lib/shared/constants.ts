@@ -13,6 +13,7 @@ export const API_ENDPOINTS = {
   GET_ALL_COURSES: "/course/all",
   CREATE_COURSE: "/course/create",
   DELETE_COURSE: "/course/delete",
+  UPDATE_COURSE: "/course/update",
 } as const;
 
 export const TOKEN_STORAGE_KEYS = {
