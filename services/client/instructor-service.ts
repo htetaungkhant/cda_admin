@@ -14,6 +14,19 @@ export const instructorService = {
     }
   },
 
+  async getInstructorById(id: string): Promise<Instructor | null> {
+    try {
+      const response = await apiClient.post<Instructor | null>(
+        API_ENDPOINTS.INSTRUCTOR_BY_ID,
+        { id }
+      );
+      return response;
+    } catch (error) {
+      console.error('Failed to fetch instructor by id:', error);
+      throw error;
+    }
+  },
+
   async createInstructor(data: CreateInstructorFormData): Promise<Instructor> {
     try {
       const formData = new FormData();

@@ -9,8 +9,8 @@ export const courseService = {
   },
 
   async getCourseById(id: string): Promise<Course | null> {
-    const all = await this.getAllCourses();
-    return all.find((c) => c.id === id) ?? null;
+  const path = API_ENDPOINTS.COURSE_BY_ID.replace(":id", id);
+  return apiClient.get<Course | null>(path);
   },
 
   async createCourse(data: CreateCourseFormData): Promise<Course> {

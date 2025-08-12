@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 
 import { instructorService } from "@/services/server/instructor-service";
-import type { Instructor } from "@/types/instructor";
 
 import { InstructorForm } from "../(components)/instructor-form";
 
@@ -20,16 +19,8 @@ export default async function EditInstructorPage({
   const { id } = await params;
   
   // Fetch the instructor data
-  let instructor: Instructor | undefined;
-  try {
-    const instructors = await instructorService.getAllInstructors();
-    instructor = instructors.find((inst: Instructor) => inst.id === id);
-    
-    if (!instructor) {
-      notFound();
-    }
-  } catch (error) {
-    console.error("Failed to fetch instructor:", error);
+  const instructor = await instructorService.getInstructorById(id);
+  if (!instructor) {
     notFound();
   }
 
@@ -45,7 +36,7 @@ export default async function EditInstructorPage({
       </div>
 
       {/* Form Component */}
-      <InstructorForm instructor={instructor} />
+  <InstructorForm instructor={instructor} />
     </div>
   );
 }
