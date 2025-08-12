@@ -8,13 +8,13 @@ export interface Course {
   category: CourseCategory;
   drivingMode: DrivingMode;
   descriptionList: string[];
-  suitability?: string;
-  duration?: string;
-  timeInHours?: number;
+  suitability?: string | null;
+  duration?: string | null;
+  timeInHours?: number | null;
   primaryPrice: number;
   secondaryPrice: number;
-  experience?: string;
-  cardColor?: "gold" | "silver" | "bronze" | "white";
+  experience?: string | null;
+  cardColor?: "gold" | "silver" | "bronze" | "white" | null;
   createdAt: string;
   updatedAt: string;
 }

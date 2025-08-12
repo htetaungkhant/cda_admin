@@ -89,6 +89,7 @@ export const createCourseSchema = z
     name: z
       .string()
       .min(1, "Course name is required")
+      .refine((val) => val.trim().length > 0, "Course name is required")
       .max(100, "Course name must be less than 100 characters"),
     category: z.enum(["intensive", "bulk booking", "standard"], {
       message: "Please select a valid category",
@@ -103,16 +104,19 @@ export const createCourseSchema = z
         (arr) => arr.some((desc) => desc.trim().length > 0),
         "At least one description must be filled"
       ),
-    primaryPrice: z.number().min(0, "Primary price must be a positive number"),
+    primaryPrice: z.number().min(1, "Primary price must be a positive number"),
     secondaryPrice: z
       .number()
-      .min(0, "Secondary price must be a positive number"),
-    // Optional fields for intensive courses
-    suitability: z.string().optional(),
-    experience: z.string().optional(),
-    duration: z.string().optional(),
-    timeInHours: z.number().min(0).optional(),
-    cardColor: z.enum(["white", "gold", "silver", "bronze"]).optional(),
+      .min(1, "Secondary price must be a positive number"),
+    // Optional fields for intensive courses (can be null when not used)
+    suitability: z.string().nullable().optional(),
+    experience: z.string().nullable().optional(),
+    duration: z.string().nullable().optional(),
+    timeInHours: z.number().nullable().optional(),
+    cardColor: z
+      .enum(["white", "gold", "silver", "bronze"])
+      .nullable()
+      .optional(),
   })
   .refine(
     (data) => {
@@ -120,9 +124,13 @@ export const createCourseSchema = z
       if (data.category === "intensive") {
         return (
           data.suitability &&
+          data.suitability.trim().length > 0 &&
           data.experience &&
+          data.experience.trim().length > 0 &&
           data.duration &&
-          data.timeInHours !== undefined &&
+          data.duration.trim().length > 0 &&
+          data.timeInHours != null &&
+          data.timeInHours > 0 &&
           data.cardColor
         );
       }
@@ -130,7 +138,7 @@ export const createCourseSchema = z
     },
     {
       message:
-        'Intensive courses require "Course Suitability", "Experience Level", "Course Duration", "Course Timing", and "Card Color"',
+        'Intensive courses require "Course Suitability", "Experience Level", "Course Duration", "Course Timing", and "Card Color". Course Timing must be a positive number.',
       path: ["category"],
     }
   );

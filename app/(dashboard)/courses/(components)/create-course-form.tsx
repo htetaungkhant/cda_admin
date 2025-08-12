@@ -93,12 +93,12 @@ export function CreateCourseForm({ onSuccess, onCancel }: CourseFormProps) {
       if (isIntensive) {
         // keep all fields
       } else {
-        // remove intensive-only fields
-        updatedData.suitability = undefined;
-        updatedData.experience = undefined;
-        updatedData.duration = undefined;
-        updatedData.timeInHours = undefined;
-        updatedData.cardColor = undefined;
+        // set intensive-only fields to null for non-intensive categories
+  updatedData.suitability = null;
+  updatedData.experience = null;
+  updatedData.duration = null;
+  updatedData.timeInHours = null;
+  updatedData.cardColor = null;
       }
 
       await execute(async () => {
@@ -338,6 +338,7 @@ export function CreateCourseForm({ onSuccess, onCancel }: CourseFormProps) {
                         <FormControl>
                           <Input
                             {...field}
+                            value={field.value ?? ""}
                             placeholder="Enter Course Suitability"
                             disabled={loading}
                             className="focus:ring-[#F8B624] focus:border-[#F8B624]"
@@ -360,6 +361,7 @@ export function CreateCourseForm({ onSuccess, onCancel }: CourseFormProps) {
                         <FormControl>
                           <Input
                             {...field}
+                            value={field.value ?? ""}
                             placeholder="Enter Experience Level"
                             disabled={loading}
                             className="focus:ring-[#F8B624] focus:border-[#F8B624]"
@@ -382,6 +384,7 @@ export function CreateCourseForm({ onSuccess, onCancel }: CourseFormProps) {
                         <FormControl>
                           <Input
                             {...field}
+                            value={field.value ?? ""}
                             placeholder="Enter Course Duration"
                             disabled={loading}
                             className="focus:ring-[#F8B624] focus:border-[#F8B624]"
@@ -410,8 +413,13 @@ export function CreateCourseForm({ onSuccess, onCancel }: CourseFormProps) {
                             placeholder="Enter Course Timing"
                             disabled={loading}
                             className="focus:ring-[#F8B624] focus:border-[#F8B624]"
+                            value={field.value ?? ""}
                             onChange={(e) =>
-                              field.onChange(Number(e.target.value))
+                              field.onChange(
+                                e.target.value === ""
+                                  ? null
+                                  : Number(e.target.value)
+                              )
                             }
                           />
                         </FormControl>
@@ -472,7 +480,7 @@ export function CreateCourseForm({ onSuccess, onCancel }: CourseFormProps) {
               )}
 
               {/* Price Fields */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
                 <FormField
                   control={form.control}
                   name="primaryPrice"

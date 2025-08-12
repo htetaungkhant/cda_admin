@@ -103,12 +103,12 @@ export function EditCourseForm({
       if (isIntensive) {
         // keep all fields
       } else {
-        // remove intensive-only fields
-        updatedPayload.suitability = undefined;
-        updatedPayload.experience = undefined;
-        updatedPayload.duration = undefined;
-        updatedPayload.timeInHours = undefined;
-        updatedPayload.cardColor = undefined;
+        // set intensive-only fields to null for non-intensive categories
+        updatedPayload.suitability = null;
+        updatedPayload.experience = null;
+        updatedPayload.duration = null;
+        updatedPayload.timeInHours = null;
+        updatedPayload.cardColor = null;
       }
 
       await execute(async () => {
@@ -330,6 +330,7 @@ export function EditCourseForm({
                         <FormControl>
                           <Input
                             {...field}
+                            value={field.value ?? ""}
                             placeholder="Enter Course Suitability"
                             disabled={loading}
                             className="focus:ring-[#F8B624] focus:border-[#F8B624]"
@@ -351,6 +352,7 @@ export function EditCourseForm({
                         <FormControl>
                           <Input
                             {...field}
+                            value={field.value ?? ""}
                             placeholder="Enter Experience Level"
                             disabled={loading}
                             className="focus:ring-[#F8B624] focus:border-[#F8B624]"
@@ -373,6 +375,7 @@ export function EditCourseForm({
                         <FormControl>
                           <Input
                             {...field}
+                            value={field.value ?? ""}
                             placeholder="Enter Course Duration"
                             disabled={loading}
                             className="focus:ring-[#F8B624] focus:border-[#F8B624]"
@@ -401,8 +404,13 @@ export function EditCourseForm({
                             placeholder="Enter Course Timing"
                             disabled={loading}
                             className="focus:ring-[#F8B624] focus:border-[#F8B624]"
+                            value={field.value ?? ""}
                             onChange={(e) =>
-                              field.onChange(Number(e.target.value))
+                              field.onChange(
+                                e.target.value === ""
+                                  ? null
+                                  : Number(e.target.value)
+                              )
                             }
                           />
                         </FormControl>
@@ -463,7 +471,7 @@ export function EditCourseForm({
               )}
 
               {/* Price Fields */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
                 <FormField
                   control={form.control}
                   name="primaryPrice"
