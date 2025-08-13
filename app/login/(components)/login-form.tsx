@@ -178,15 +178,6 @@ export function LoginForm() {
                 </Button>
               </form>
             </Form>
-
-            <div className="text-center">
-              <p className="text-sm text-gray-600">
-                Forgot your password?{' '}
-                <a href="tel:+66815537643" className="font-medium text-blue-600 hover:text-blue-500">
-                  Contact administrator
-                </a>
-              </p>
-            </div>
           </CardContent>
         </Card>
 
