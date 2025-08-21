@@ -16,6 +16,13 @@ export const API_ENDPOINTS = {
   DELETE_COURSE: "/course/delete",
   UPDATE_COURSE: "/course/update",
   COURSE_BY_ID: "/course/:id",
+
+  // Contact endpoints
+  GET_ALL_INQUIRIES: "/contactUs/all",
+  CREATE_INQUIRY: "/contactUs/create",
+  DELETE_INQUIRY: "/contactUs/delete",
+  UPDATE_INQUIRY: "/contactUs/update",
+  INQUIRY_BY_ID: "/contactUs/:id",
 } as const;
 
 export const TOKEN_STORAGE_KEYS = {
