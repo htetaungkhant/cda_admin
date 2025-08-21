@@ -64,8 +64,8 @@ export const contactService = {
       const proto = hdrs.get("x-forwarded-proto") ?? "http";
       if (!host) throw new Error("Missing host header");
       const origin = `${proto}://${host}`;
-      const coursePath = API_ENDPOINTS.COURSE_BY_ID.replace(":id", id);
-      const url = `${origin}${process.env.NEXT_PUBLIC_API_URL}${coursePath}`;
+      const contactPath = API_ENDPOINTS.INQUIRY_BY_ID.replace(":id", id);
+      const url = `${origin}${process.env.NEXT_PUBLIC_API_URL}${contactPath}`;
 
       const res = await fetch(url, {
         method: "GET",
