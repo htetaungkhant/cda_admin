@@ -1,6 +1,15 @@
 "use client";
+import React, { useState } from "react";
+
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogClose,
+} from "@/components/ui/dialog";
 import {
   Pagination,
   PaginationContent,
@@ -37,6 +46,9 @@ export function ContactUsTable({
 }: ContactUsTableProps) {
   const totalPages = Math.ceil(total / limit);
 
+  // Modal state
+  const [selectedInquiry, setSelectedInquiry] = useState<Contact | null>(null);
+
   return (
     <>
       {error && (
@@ -69,6 +81,7 @@ export function ContactUsTable({
                 <TableRow
                   key={inq.id}
                   className="h-12 hover:cursor-pointer hover:bg-gray-100"
+                  onClick={() => setSelectedInquiry(inq)}
                 >
                   <TableCell>{inq.fullName}</TableCell>
                   <TableCell>{inq.email}</TableCell>
@@ -182,6 +195,72 @@ export function ContactUsTable({
           </PaginationContent>
         </Pagination>
       )}
+
+      {/* Details Modal */}
+      <Dialog
+        open={!!selectedInquiry}
+        onOpenChange={() => setSelectedInquiry(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Inquiry Details</DialogTitle>
+            <DialogClose />
+          </DialogHeader>
+          {selectedInquiry && (
+            <div className="rounded-lg bg-gray-50 p-6 shadow-sm">
+              <div className="mb-4 flex items-center gap-3">
+                <div className="flex-shrink-0 w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center">
+                  <span className="text-xl font-bold text-yellow-600">
+                    {selectedInquiry.fullName.charAt(0)}
+                  </span>
+                </div>
+                <div>
+                  <div className="text-lg font-semibold text-gray-900">
+                    {selectedInquiry.fullName}
+                  </div>
+                  <div className="text-sm text-gray-500">
+                    {selectedInquiry.email}
+                  </div>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <div>
+                  <span className="block text-xs font-medium text-gray-500 mb-1">
+                    Phone
+                  </span>
+                  <span className="block text-base text-gray-800">
+                    {selectedInquiry.phoneNumber}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-xs font-medium text-gray-500 mb-1">
+                    Course Category
+                  </span>
+                  <span className="block text-base text-gray-800">
+                    {selectedInquiry.courseCategory}
+                  </span>
+                </div>
+                <div className="sm:col-span-2">
+                  <span className="block text-xs font-medium text-gray-500 mb-1">
+                    Message
+                  </span>
+                  <span className="block text-base text-gray-800 whitespace-pre-line">
+                    {selectedInquiry.message}
+                  </span>
+                </div>
+                <div className="sm:col-span-2">
+                  <span className="block text-xs font-medium text-gray-500 mb-1">
+                    Date
+                  </span>
+                  <span className="block text-base text-gray-800">
+                    {new Date(selectedInquiry.createdAt).toLocaleString()}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
