@@ -61,12 +61,25 @@ export function ContactUsTable({
         <Table>
           <TableHeader className="h-15">
             <TableRow>
-              <TableHead>Full Name</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Phone</TableHead>
-              <TableHead>Course Category</TableHead>
-              <TableHead>Message</TableHead>
-              <TableHead>Date</TableHead>
+              <TableHead className="text-blue-600 font-semibold">No.</TableHead>
+              <TableHead className="text-blue-600 font-semibold">
+                Full Name
+              </TableHead>
+              <TableHead className="text-blue-600 font-semibold">
+                Email
+              </TableHead>
+              <TableHead className="text-blue-600 font-semibold">
+                Phone
+              </TableHead>
+              <TableHead className="text-blue-600 font-semibold">
+                Course Category
+              </TableHead>
+              <TableHead className="text-blue-600 font-semibold">
+                Message
+              </TableHead>
+              <TableHead className="text-blue-600 font-semibold">
+                Date
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -77,17 +90,24 @@ export function ContactUsTable({
                 </TableCell>
               </TableRow>
             ) : (
-              inquiries.map((inq) => (
+              inquiries.map((inq, index) => (
                 <TableRow
                   key={inq.id}
                   className="h-12 hover:cursor-pointer hover:bg-gray-100"
                   onClick={() => setSelectedInquiry(inq)}
                 >
+                  <TableCell>
+                    {currentPage * limit - limit + index + 1}
+                  </TableCell>
                   <TableCell>{inq.fullName}</TableCell>
                   <TableCell>{inq.email}</TableCell>
                   <TableCell>{inq.phoneNumber}</TableCell>
-                  <TableCell>{inq.courseCategory}</TableCell>
-                  <TableCell>{inq.message}</TableCell>
+                  <TableCell className="capitalize">
+                    {inq.courseCategory}
+                  </TableCell>
+                  <TableCell className="max-w-44 xl:max-w-52 overflow-hidden whitespace-nowrap text-ellipsis">
+                    {inq.message}
+                  </TableCell>
                   <TableCell>
                     {new Date(inq.createdAt).toLocaleDateString()}
                   </TableCell>
@@ -200,14 +220,15 @@ export function ContactUsTable({
       <Dialog
         open={!!selectedInquiry}
         onOpenChange={() => setSelectedInquiry(null)}
+        modal
       >
-        <DialogContent>
+        <DialogContent className="sm:max-w-[80vw]">
           <DialogHeader>
             <DialogTitle>Inquiry Details</DialogTitle>
             <DialogClose />
           </DialogHeader>
           {selectedInquiry && (
-            <div className="rounded-lg bg-gray-50 p-6 shadow-sm">
+            <div className="rounded-lg bg-gray-50 p-6 shadow-sm overflow-y-auto max-h-[80vh]">
               <div className="mb-4 flex items-center gap-3">
                 <div className="flex-shrink-0 w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center">
                   <span className="text-xl font-bold text-yellow-600">
@@ -236,7 +257,7 @@ export function ContactUsTable({
                   <span className="block text-xs font-medium text-gray-500 mb-1">
                     Course Category
                   </span>
-                  <span className="block text-base text-gray-800">
+                  <span className="block text-base text-gray-800 capitalize">
                     {selectedInquiry.courseCategory}
                   </span>
                 </div>

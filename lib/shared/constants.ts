@@ -23,6 +23,13 @@ export const API_ENDPOINTS = {
   DELETE_INQUIRY: "/contactUs/delete",
   UPDATE_INQUIRY: "/contactUs/update",
   INQUIRY_BY_ID: "/contactUs/:id",
+
+  // Booking endpoints
+  GET_ALL_BOOKINGS: "/bookings/list",
+  CREATE_BOOKING: "/bookings/create",
+  DELETE_BOOKING: "/bookings/:id",
+  UPDATE_BOOKING: "/bookings/update",
+  BOOKING_BY_ID: "/bookings/:id",
 } as const;
 
 export const TOKEN_STORAGE_KEYS = {
