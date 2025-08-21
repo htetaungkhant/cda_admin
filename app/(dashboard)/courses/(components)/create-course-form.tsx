@@ -94,11 +94,11 @@ export function CreateCourseForm({ onSuccess, onCancel }: CourseFormProps) {
         // keep all fields
       } else {
         // set intensive-only fields to null for non-intensive categories
-  updatedData.suitability = null;
-  updatedData.experience = null;
-  updatedData.duration = null;
-  updatedData.timeInHours = null;
-  updatedData.cardColor = null;
+        updatedData.suitability = null;
+        updatedData.experience = null;
+        updatedData.duration = null;
+        updatedData.timeInHours = null;
+        updatedData.cardColor = null;
       }
 
       await execute(async () => {
