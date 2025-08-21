@@ -69,6 +69,7 @@ export function InstructorForm({
       drivingMode: instructor?.drivingMode || "manual",
       description: instructor?.description || "",
       link: instructor?.link || "",
+      totalDriveUrl: instructor?.totalDriveUrl || "",
     },
   });
 
@@ -285,6 +286,32 @@ export function InstructorForm({
                 )}
               />
 
+              {/* totalDriveUrl Link */}
+              <FormField
+                control={form.control}
+                name="totalDriveUrl"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-sm font-medium text-gray-700">
+                      Total Drive URL
+                    </FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <LinkIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                        <Input
+                          {...field}
+                          type="url"
+                          placeholder="https://totaldrive.com/example"
+                          disabled={loading}
+                          className="pl-10 focus:ring-[#F8B624] focus:border-[#F8B624]"
+                        />
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
               {/* Image Upload */}
               <FormField
                 control={form.control}
@@ -293,7 +320,8 @@ export function InstructorForm({
                 render={({ field: { value, ...field } }) => (
                   <FormItem>
                     <FormLabel className="text-sm font-medium text-gray-700">
-                      Profile Image {!isEditMode && <span className="text-red-500">*</span>}
+                      Profile Image{" "}
+                      {!isEditMode && <span className="text-red-500">*</span>}
                     </FormLabel>
                     <FormControl>
                       <div className="space-y-4">
@@ -303,7 +331,9 @@ export function InstructorForm({
                               <Upload className="w-8 h-8 mb-4 text-gray-500" />
                               <p className="mb-2 text-sm text-gray-500">
                                 <span className="font-semibold">
-                                  {isEditMode && imagePreview && !hasRemovedExistingImage
+                                  {isEditMode &&
+                                  imagePreview &&
+                                  !hasRemovedExistingImage
                                     ? "Click to change image"
                                     : "Click to upload"}
                                 </span>
@@ -352,17 +382,23 @@ export function InstructorForm({
                           </div>
                         )}
 
-                        {isEditMode && hasRemovedExistingImage && !imagePreview && (
-                          <p className="text-xs text-orange-600 text-center font-medium">
-                            You have removed the existing image. Please select a new image.
-                          </p>
-                        )}
+                        {isEditMode &&
+                          hasRemovedExistingImage &&
+                          !imagePreview && (
+                            <p className="text-xs text-orange-600 text-center font-medium">
+                              You have removed the existing image. Please select
+                              a new image.
+                            </p>
+                          )}
 
-                        {isEditMode && !hasRemovedExistingImage && imagePreview && (
-                          <p className="text-xs text-gray-500 text-center">
-                            Current image will be kept if no new image is uploaded
-                          </p>
-                        )}
+                        {isEditMode &&
+                          !hasRemovedExistingImage &&
+                          imagePreview && (
+                            <p className="text-xs text-gray-500 text-center">
+                              Current image will be kept if no new image is
+                              uploaded
+                            </p>
+                          )}
                       </div>
                     </FormControl>
                     <FormMessage />

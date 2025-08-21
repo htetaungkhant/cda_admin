@@ -32,6 +32,10 @@ export const createInstructorSchema = z.object({
     .string()
     .min(1, "Video link is required")
     .url("Please enter a valid URL"),
+  totalDriveUrl: z
+    .string()
+    .min(1, "Total drive URL is required")
+    .url("Please enter a valid URL"),
   image: z
     .instanceof(File, { message: "Please select an image file" })
     .refine(
@@ -64,6 +68,10 @@ export const updateInstructorSchema = z.object({
   link: z
     .string()
     .min(1, "Video link is required")
+    .url("Please enter a valid URL"),
+  totalDriveUrl: z
+    .string()
+    .min(1, "Total drive URL is required")
     .url("Please enter a valid URL"),
   image: z
     .instanceof(File, { message: "Please select an image file" })
