@@ -21,6 +21,12 @@ import {
   PaginationEllipsis,
 } from "@/components/ui/pagination";
 import {
+  Select,
+  SelectTrigger,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select";
+import {
   Table,
   TableHeader,
   TableBody,
@@ -48,11 +54,26 @@ export function BookingTable({
 }: BookingTableProps) {
   const totalPages = Math.ceil(total / limit);
 
+  // Local-only course category filter
+  const [selectedCategory, setSelectedCategory] = useState<
+    "all" | "standard" | "bulk booking" | "intensive"
+  >("all");
+
   // Modal state
   const [selectedBooking, setSelectedBooking] = useState<{
     booking: Booking;
     course: Course;
   } | null>(null);
+
+  // Compute filtered bookings at top-level (hooks must be top-level)
+  const filteredBookings = useMemo(() => {
+    if (selectedCategory === "all") return bookings;
+    return bookings.filter(
+      (b) =>
+        String(b.course?.category || "").toLowerCase() ===
+        selectedCategory.toLowerCase()
+    );
+  }, [bookings, selectedCategory]);
 
   const coursePrice = useMemo(() => {
     if (!selectedBooking) return;
@@ -125,7 +146,29 @@ export function BookingTable({
                 Phone
               </TableHead>
               <TableHead className="text-blue-600 font-semibold">
-                Course Category
+                <div className="flex items-center gap-2">
+                  <span>Course Category</span>
+                  {/* Local-only filter dropdown */}
+                  <Select
+                    value={selectedCategory}
+                    onValueChange={(v: string) =>
+                      setSelectedCategory(
+                        v as "all" | "standard" | "bulk booking" | "intensive"
+                      )
+                    }
+                  >
+                    <SelectTrigger
+                      size="sm"
+                      className="ml-0 p-0 border-none shadow-none outline-none"
+                    />
+                    <SelectContent align="end">
+                      <SelectItem value="all">All</SelectItem>
+                      <SelectItem value="standard">Standard</SelectItem>
+                      <SelectItem value="bulk booking">Bulk booking</SelectItem>
+                      <SelectItem value="intensive">Intensive</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </TableHead>
               <TableHead className="text-blue-600 font-semibold">
                 Date
@@ -136,14 +179,18 @@ export function BookingTable({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {bookings.length === 0 ? (
+            {/*
+             * Apply local-only filter for course category.
+             * API doesn't support this filter so this is client-side only.
+             */}
+            {filteredBookings.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center text-gray-500">
+                <TableCell colSpan={7} className="text-center text-gray-500">
                   No bookings found.
                 </TableCell>
               </TableRow>
             ) : (
-              bookings.map((booking, index) => (
+              filteredBookings.map((booking, index) => (
                 <TableRow
                   key={booking.booking?.id}
                   className="h-12 hover:bg-gray-100"
