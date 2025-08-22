@@ -207,7 +207,7 @@ export function BookingTable({
                   <TableCell>
                     {new Date(booking.booking?.createdAt).toLocaleDateString()}
                   </TableCell>
-                  <TableCell className="flex justify-center items-center">
+                  <TableCell className="text-center align-middle">
                     <button
                       className="text-blue-600 hover:text-blue-800 hover:cursor-pointer"
                       onClick={(e) => {
