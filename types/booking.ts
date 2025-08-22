@@ -3,6 +3,7 @@ export interface Booking {
   fullName: string;
   email: string;
   phone: string;
+  price: number;
   createdAt: string;
   updatedAt: string;
 }

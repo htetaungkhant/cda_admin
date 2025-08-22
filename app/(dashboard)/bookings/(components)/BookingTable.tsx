@@ -1,7 +1,8 @@
 "use client";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { FaCircleInfo } from "react-icons/fa6";
 
 import {
   Dialog,
@@ -53,6 +54,54 @@ export function BookingTable({
     course: Course;
   } | null>(null);
 
+  const coursePrice = useMemo(() => {
+    if (!selectedBooking) return;
+
+    switch (selectedBooking?.course?.category) {
+      case "intensive":
+        if (
+          selectedBooking?.booking?.price ===
+          selectedBooking?.course?.primaryPrice
+        ) {
+          return `${selectedBooking?.course?.primaryPrice} / Includes practical test`;
+        } else if (
+          selectedBooking?.booking?.price ===
+          selectedBooking?.course?.secondaryPrice
+        ) {
+          return `${selectedBooking?.course?.secondaryPrice} / Without practical test`;
+        }
+        return selectedBooking?.booking?.price;
+      case "bulk booking":
+        if (
+          selectedBooking?.booking?.price ===
+          selectedBooking?.course?.primaryPrice
+        ) {
+          return `${selectedBooking?.course?.primaryPrice} / Your Price`;
+        } else if (
+          selectedBooking?.booking?.price ===
+          selectedBooking?.course?.secondaryPrice
+        ) {
+          return `${selectedBooking?.course?.secondaryPrice} / You Save`;
+        }
+        return selectedBooking?.booking?.price;
+      case "standard":
+        if (
+          selectedBooking?.booking?.price ===
+          selectedBooking?.course?.primaryPrice
+        ) {
+          return `${selectedBooking?.course?.primaryPrice} / Weekdays`;
+        } else if (
+          selectedBooking?.booking?.price ===
+          selectedBooking?.course?.secondaryPrice
+        ) {
+          return `${selectedBooking?.course?.secondaryPrice} / Weekends & Evenings`;
+        }
+        return selectedBooking?.booking?.price;
+      default:
+        return selectedBooking?.booking?.price;
+    }
+  }, [selectedBooking]);
+
   return (
     <>
       {error && (
@@ -81,6 +130,9 @@ export function BookingTable({
               <TableHead className="text-blue-600 font-semibold">
                 Date
               </TableHead>
+              <TableHead className="text-blue-600 font-semibold text-center">
+                Action
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -94,8 +146,7 @@ export function BookingTable({
               bookings.map((booking, index) => (
                 <TableRow
                   key={booking.booking?.id}
-                  className="h-12 hover:cursor-pointer hover:bg-gray-100"
-                  onClick={() => setSelectedBooking(booking)}
+                  className="h-12 hover:bg-gray-100"
                 >
                   <TableCell>
                     {currentPage * limit - limit + index + 1}
@@ -103,9 +154,23 @@ export function BookingTable({
                   <TableCell>{booking.booking?.fullName}</TableCell>
                   <TableCell>{booking.booking?.email}</TableCell>
                   <TableCell>{booking.booking?.phone}</TableCell>
-                  <TableCell>{booking.course?.category}</TableCell>
+                  <TableCell className="capitalize">
+                    {booking.course?.category}
+                  </TableCell>
                   <TableCell>
                     {new Date(booking.booking?.createdAt).toLocaleDateString()}
+                  </TableCell>
+                  <TableCell className="flex justify-center items-center">
+                    <button
+                      className="text-blue-600 hover:text-blue-800 hover:cursor-pointer"
+                      onClick={(e) => {
+                        e.stopPropagation(); // Prevent row click
+                        setSelectedBooking(booking);
+                      }}
+                      aria-label="View details"
+                    >
+                      <FaCircleInfo size={18} />
+                    </button>
                   </TableCell>
                 </TableRow>
               ))
@@ -240,7 +305,7 @@ export function BookingTable({
                   </div>
                 </div>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
                 <div>
                   <span className="block text-xs font-medium text-gray-500 mb-1">
                     Phone
@@ -251,20 +316,44 @@ export function BookingTable({
                 </div>
                 <div>
                   <span className="block text-xs font-medium text-gray-500 mb-1">
-                    Course Category
-                  </span>
-                  <span className="block text-base text-gray-800 capitalize">
-                    {selectedBooking?.course?.category}
-                  </span>
-                </div>
-                <div className="sm:col-span-2">
-                  <span className="block text-xs font-medium text-gray-500 mb-1">
                     Date
                   </span>
                   <span className="block text-base text-gray-800">
                     {new Date(
                       selectedBooking.booking?.createdAt
                     ).toLocaleString()}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-xs font-medium text-gray-500 mb-1">
+                    Course Category
+                  </span>
+                  <span className="block text-base text-gray-800 capitalize">
+                    {selectedBooking?.course?.category}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-xs font-medium text-gray-500 mb-1">
+                    Course Name
+                  </span>
+                  <span className="block text-base text-gray-800 capitalize">
+                    {selectedBooking?.course?.name || "N/A"}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-xs font-medium text-gray-500 mb-1">
+                    Course Price
+                  </span>
+                  <span className="block text-base text-gray-800">
+                    {coursePrice || "N/A"}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-xs font-medium text-gray-500 mb-1">
+                    Driving Mode
+                  </span>
+                  <span className="block text-base text-gray-800 capitalize">
+                    {selectedBooking?.course?.drivingMode || "N/A"}
                   </span>
                 </div>
               </div>
