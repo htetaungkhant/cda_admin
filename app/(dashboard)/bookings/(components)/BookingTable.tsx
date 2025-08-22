@@ -159,7 +159,7 @@ export function BookingTable({
                   >
                     <SelectTrigger
                       size="sm"
-                      className="ml-0 p-0 border-none shadow-none outline-none"
+                      className="ml-0 p-0 border-none shadow-none outline-none focus-visible:ring-0"
                     />
                     <SelectContent align="end">
                       <SelectItem value="all">All</SelectItem>
