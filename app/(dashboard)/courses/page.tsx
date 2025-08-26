@@ -13,6 +13,10 @@ export default async function CoursesPage() {
 
   try {
     courses = await courseService.getAllCourses();
+    // sort by date
+    courses.sort((a, b) => {
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
   } catch (err) {
     console.error("Failed to fetch courses:", err);
     error = "Failed to load courses. Please try again later.";

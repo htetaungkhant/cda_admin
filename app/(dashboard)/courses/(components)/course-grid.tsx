@@ -25,6 +25,8 @@ interface CourseGridProps {
 export function CourseGrid({ courses, onCourseDeleted }: CourseGridProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+      {/* Add New Course Card */}
+      <AddCourseCard />
       {Array.isArray(courses) &&
         courses.map((course) => (
           <Card
@@ -114,9 +116,6 @@ export function CourseGrid({ courses, onCourseDeleted }: CourseGridProps) {
             </div>
           </Card>
         ))}
-
-      {/* Add New Course Card */}
-      <AddCourseCard />
     </div>
   );
 }

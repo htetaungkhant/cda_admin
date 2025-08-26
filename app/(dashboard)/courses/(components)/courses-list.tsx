@@ -16,19 +16,50 @@ interface CoursesListProps {
 
 export function CoursesList({ initialCourses }: CoursesListProps) {
   const [courses, setCourses] = useState<Course[]>(initialCourses);
-  const [filteredCourses, setFilteredCourses] = useState<Course[]>(initialCourses);
+  const [filteredCourses, setFilteredCourses] =
+    useState<Course[]>(initialCourses);
 
   const handleCourseDeleted = async (deletedId?: string) => {
     try {
       if (deletedId) {
         // Optimistically update lists
-        setCourses((prev) => prev.filter((c) => c.id !== deletedId));
-        setFilteredCourses((prev) => prev.filter((c) => c.id !== deletedId));
+        setCourses((prev) =>
+          prev
+            .filter((c) => c.id !== deletedId)
+            .sort((a, b) => {
+              return (
+                new Date(b.createdAt).getTime() -
+                new Date(a.createdAt).getTime()
+              );
+            })
+        );
+        setFilteredCourses((prev) =>
+          prev
+            .filter((c) => c.id !== deletedId)
+            .sort((a, b) => {
+              return (
+                new Date(b.createdAt).getTime() -
+                new Date(a.createdAt).getTime()
+              );
+            })
+        );
       } else {
         // Fallback: refetch if id not provided
         const data = await courseService.getAllCourses();
-        setCourses(data);
-        setFilteredCourses(data);
+        setCourses(
+          data.sort((a, b) => {
+            return (
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+            );
+          })
+        );
+        setFilteredCourses(
+          data.sort((a, b) => {
+            return (
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+            );
+          })
+        );
       }
     } catch (err) {
       toast.error("Failed to refresh courses after delete.");

@@ -66,25 +66,25 @@ export function Sidebar() {
       name: "Instructors",
       href: "/instructors",
       icon: GraduationCap,
-      current: pathname === "/instructors",
+      current: pathname.startsWith("/instructors"),
     },
     {
       name: "Courses",
       href: "/courses",
       icon: BookOpen,
-      current: pathname === "/courses",
+      current: pathname.startsWith("/courses"),
     },
     {
       name: "Bookings",
       href: "/bookings",
       icon: Calendar,
-      current: pathname === "/bookings",
+      current: pathname.startsWith("/bookings"),
     },
     {
       name: "Contact Us",
       href: "/contact",
       icon: MessageCircle,
-      current: pathname === "/contact",
+      current: pathname.startsWith("/contact"),
     },
   ];
 
