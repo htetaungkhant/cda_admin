@@ -502,8 +502,13 @@ export function CreateCourseForm({ onSuccess, onCancel }: CourseFormProps) {
                           placeholder="Enter Price"
                           disabled={loading}
                           className="focus:ring-[#F8B624] focus:border-[#F8B624]"
+                          value={field.value ?? ""}
                           onChange={(e) =>
-                            field.onChange(Number(e.target.value))
+                            field.onChange(
+                              e.target.value === ""
+                                ? null
+                                : Number(e.target.value)
+                            )
                           }
                         />
                       </FormControl>
@@ -533,8 +538,13 @@ export function CreateCourseForm({ onSuccess, onCancel }: CourseFormProps) {
                           placeholder="Enter Price"
                           disabled={loading}
                           className="focus:ring-[#F8B624] focus:border-[#F8B624]"
+                          value={field.value ?? ""}
                           onChange={(e) =>
-                            field.onChange(Number(e.target.value))
+                            field.onChange(
+                              e.target.value === ""
+                                ? null
+                                : Number(e.target.value)
+                            )
                           }
                         />
                       </FormControl>
