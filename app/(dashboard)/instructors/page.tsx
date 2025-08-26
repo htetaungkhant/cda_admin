@@ -14,6 +14,10 @@ export default async function InstructorsPage() {
 
   try {
     instructors = await instructorService.getAllInstructors();
+    // sort by date
+    instructors.sort((a, b) => {
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
   } catch (err) {
     console.error("Failed to fetch instructors:", err);
     error = "Failed to load instructors. Please try again later.";

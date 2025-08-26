@@ -46,9 +46,21 @@ export function InstructorList({ initialInstructors }: InstructorListProps) {
     const updatedInstructors = instructors.filter(
       (instructor) => instructor.id !== instructorId
     );
-    setInstructors(updatedInstructors);
+    setInstructors(
+      updatedInstructors.sort((a, b) => {
+        return (
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+      })
+    );
     setFilteredInstructors((prev) =>
-      prev.filter((instructor) => instructor.id !== instructorId)
+      prev
+        .filter((instructor) => instructor.id !== instructorId)
+        .sort((a, b) => {
+          return (
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          );
+        })
     );
     toast.success("Instructor deleted successfully");
   };
@@ -63,6 +75,9 @@ export function InstructorList({ initialInstructors }: InstructorListProps) {
 
       {/* Instructors Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
+        {/* Add Instructor Card */}
+        <AddInstructorCard />
+
         {filteredInstructors.map((instructor) => (
           <InstructorCard
             key={instructor.id}
@@ -70,9 +85,6 @@ export function InstructorList({ initialInstructors }: InstructorListProps) {
             onDelete={handleDeleteInstructor}
           />
         ))}
-
-        {/* Add Instructor Card */}
-        <AddInstructorCard />
       </div>
     </>
   );
