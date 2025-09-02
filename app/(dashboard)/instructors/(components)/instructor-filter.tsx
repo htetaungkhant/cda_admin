@@ -42,7 +42,9 @@ export function InstructorFilter({
             ? "bg-primary hover:bg-primary/90 text-white border-primary"
             : "text-[#1B1919CC] border border-black hover:bg-primary/10"
         }`}
-        onClick={() => handleFilterChange("manual")}
+        onClick={() =>
+          handleFilterChange(activeFilter !== "manual" ? "manual" : "all")
+        }
       >
         MANUAL INSTRUCTORS
       </Button>
@@ -53,7 +55,9 @@ export function InstructorFilter({
             ? "bg-primary hover:bg-primary/90 text-white border-primary"
             : "text-[#1B1919CC] border border-black hover:bg-primary/10"
         }`}
-        onClick={() => handleFilterChange("automatic")}
+        onClick={() =>
+          handleFilterChange(activeFilter !== "automatic" ? "automatic" : "all")
+        }
       >
         AUTOMATIC INSTRUCTORS
       </Button>

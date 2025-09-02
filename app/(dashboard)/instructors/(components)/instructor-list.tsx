@@ -131,7 +131,9 @@ function InstructorCard({ instructor, onDelete }: InstructorCardProps) {
         <p className="font-medium text-gray-600 flex items-center gap-1">
           <GiCarWheel className="inline-block text-primary w-4 h-4" />
           <span className="whitespace-nowrap line-clamp-1 text-[10px] min-[375px]:text-xs min-sm:text-sm">
-            {instructor.drivingMode === "manual"
+            {instructor.drivingMode === "both"
+              ? "Automatic & Manual"
+              : instructor.drivingMode === "manual"
               ? "Manual Instructor"
               : "Automatic Instructor"}
           </span>
