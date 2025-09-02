@@ -227,6 +227,17 @@ export function InstructorForm({
                           <Clock className="h-4 w-4 text-gray-500" />
                           <span className="text-sm font-medium">Automatic</span>
                         </label>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="radio"
+                            value="both"
+                            checked={field.value === "both"}
+                            onChange={() => field.onChange("both")}
+                            disabled={loading}
+                            className="w-4 h-4 text-[#F8B624] border-gray-300 focus:ring-[#F8B624]"
+                          />
+                          <span className="text-sm font-medium">Both</span>
+                        </label>
                       </div>
                     </FormControl>
                     <FormMessage />
