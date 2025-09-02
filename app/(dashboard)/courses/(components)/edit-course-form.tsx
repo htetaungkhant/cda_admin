@@ -33,8 +33,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAsyncOperation } from "@/hooks/use-auth";
 import { cn } from "@/lib/shared/utils";
 import {
-  createCourseSchema,
-  type CreateCourseFormData,
+  courseSchema,
+  type CourseFormData,
 } from "@/lib/shared/validations";
 import { courseService } from "@/services/client/course-service";
 import type { Course } from "@/types/course";
@@ -56,7 +56,7 @@ export function EditCourseForm({
     course.descriptionList?.length ? [...course.descriptionList] : [""]
   );
 
-  const defaultValues: CreateCourseFormData = useMemo(
+  const defaultValues: CourseFormData = useMemo(
     () => ({
       name: course.name ?? "",
       category: course.category,
@@ -75,8 +75,8 @@ export function EditCourseForm({
     [course]
   );
 
-  const form = useForm<CreateCourseFormData>({
-    resolver: zodResolver(createCourseSchema),
+  const form = useForm<CourseFormData>({
+    resolver: zodResolver(courseSchema),
     defaultValues,
   });
 
@@ -92,13 +92,13 @@ export function EditCourseForm({
   const watchedCategory = form.watch("category");
   const isIntensive = watchedCategory === "intensive";
 
-  const onSubmit = async (data: CreateCourseFormData) => {
+  const onSubmit = async (data: CourseFormData) => {
     try {
       const updatedPayload = {
         id: course.id,
         ...data,
         descriptionList: descriptions.filter((d) => d.trim() !== ""),
-      } as { id: string } & Partial<CreateCourseFormData>;
+      } as { id: string } & Partial<CourseFormData>;
 
       if (isIntensive) {
         // keep all fields

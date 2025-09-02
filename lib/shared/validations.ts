@@ -20,7 +20,7 @@ export const createInstructorSchema = z.object({
     .string()
     .min(1, "Name is required")
     .max(100, "Name must be less than 100 characters"),
-  drivingMode: z.enum(["manual", "automatic"], {
+  drivingMode: z.enum(["manual", "automatic", "both"], {
     message: "Please select either manual or automatic",
   }),
   description: z
@@ -57,7 +57,7 @@ export const updateInstructorSchema = z.object({
     .string()
     .min(1, "Name is required")
     .max(100, "Name must be less than 100 characters"),
-  drivingMode: z.enum(["manual", "automatic"], {
+  drivingMode: z.enum(["manual", "automatic", "both"], {
     message: "Please select either manual or automatic",
   }),
   description: z
@@ -93,7 +93,7 @@ export type CreateInstructorFormData = z.infer<typeof createInstructorSchema>;
 export type UpdateInstructorFormData = z.infer<typeof updateInstructorSchema>;
 
 // Course validation schemas
-export const createCourseSchema = z
+export const courseSchema = z
   .object({
     name: z
       .string()
@@ -103,7 +103,7 @@ export const createCourseSchema = z
     category: z.enum(["intensive", "bulk booking", "standard"], {
       message: "Please select a valid category",
     }),
-    drivingMode: z.enum(["manual", "automatic"], {
+    drivingMode: z.enum(["manual", "automatic", "both"], {
       message: "Please select either manual or automatic",
     }),
     descriptionList: z
@@ -152,7 +152,7 @@ export const createCourseSchema = z
     }
   );
 
-export type CreateCourseFormData = z.infer<typeof createCourseSchema>;
+export type CourseFormData = z.infer<typeof courseSchema>;
 
 export const contactSchema = z.object({
   firstName: z.string().min(2, {

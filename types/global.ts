@@ -12,4 +12,4 @@ export interface MenuItem {
 }
 
 // Driving mode type
-export type DrivingMode = "manual" | "automatic";
+export type DrivingMode = "manual" | "automatic" | "both";

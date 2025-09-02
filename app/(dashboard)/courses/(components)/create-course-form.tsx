@@ -33,8 +33,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAsyncOperation } from "@/hooks/use-auth";
 import { cn } from "@/lib/shared/utils";
 import {
-  createCourseSchema,
-  type CreateCourseFormData,
+  courseSchema,
+  type CourseFormData,
 } from "@/lib/shared/validations";
 import { courseService } from "@/services/client/course-service";
 
@@ -48,8 +48,8 @@ export function CreateCourseForm({ onSuccess, onCancel }: CourseFormProps) {
   const { loading, error, execute } = useAsyncOperation();
   const [descriptions, setDescriptions] = useState<string[]>([""]);
 
-  const form = useForm<CreateCourseFormData>({
-    resolver: zodResolver(createCourseSchema),
+  const form = useForm<CourseFormData>({
+    resolver: zodResolver(courseSchema),
     defaultValues: {
       name: "",
       category: "intensive" as const,
@@ -82,7 +82,7 @@ export function CreateCourseForm({ onSuccess, onCancel }: CourseFormProps) {
     form.setValue("cardColor", "white");
   }, [watchedCategory, form]);
 
-  const onSubmit = async (data: CreateCourseFormData) => {
+  const onSubmit = async (data: CourseFormData) => {
     try {
       // Update descriptionList with current descriptions
       const updatedData = {

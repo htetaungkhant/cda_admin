@@ -1,5 +1,5 @@
 import { API_ENDPOINTS } from "@/lib/shared/constants";
-import type { CreateCourseFormData } from "@/lib/shared/validations";
+import type { CourseFormData } from "@/lib/shared/validations";
 import { apiClient } from "@/services/client/api-client";
 import type { Course } from "@/types/course";
 
@@ -13,11 +13,11 @@ export const courseService = {
   return apiClient.get<Course | null>(path);
   },
 
-  async createCourse(data: CreateCourseFormData): Promise<Course> {
+  async createCourse(data: CourseFormData): Promise<Course> {
     return apiClient.post<Course>(API_ENDPOINTS.CREATE_COURSE, data);
   },
 
-  async updateCourse(data: { id: string } & Partial<CreateCourseFormData>): Promise<Course> {
+  async updateCourse(data: { id: string } & Partial<CourseFormData>): Promise<Course> {
     return apiClient.put<Course>(API_ENDPOINTS.UPDATE_COURSE, data);
   },
 
