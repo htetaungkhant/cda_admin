@@ -29,9 +29,8 @@ export const createInstructorSchema = z.object({
     .min(10, "Description must be at least 10 characters")
     .max(1000, "Description must be less than 1000 characters"),
   link: z
-    .string()
-    .min(1, "Video link is required")
-    .url("Please enter a valid URL"),
+    .union([z.string().url("Please enter a valid URL"), z.literal("")])
+    .optional(),
   totalDriveUrl: z
     .string()
     .min(1, "Total drive URL is required")
@@ -66,9 +65,8 @@ export const updateInstructorSchema = z.object({
     .min(10, "Description must be at least 10 characters")
     .max(1000, "Description must be less than 1000 characters"),
   link: z
-    .string()
-    .min(1, "Video link is required")
-    .url("Please enter a valid URL"),
+    .union([z.string().url("Please enter a valid URL"), z.literal("")])
+    .optional(),
   totalDriveUrl: z
     .string()
     .min(1, "Total drive URL is required")

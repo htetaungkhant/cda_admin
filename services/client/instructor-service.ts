@@ -38,10 +38,14 @@ export const instructorService = {
       formData.append("name", data.name);
       formData.append("drivingMode", data.drivingMode);
       formData.append("description", data.description);
-      formData.append("link", data.link);
       formData.append("image", data.image);
       formData.append("noOfBookings", "0"); // Default as specified
       formData.append("totalDriveUrl", data.totalDriveUrl);
+
+      // Only append link if it's provided
+      if (data.link) {
+        formData.append("link", data.link);
+      }
 
       const response = await apiClient.uploadFormData<Instructor>(
         API_ENDPOINTS.CREATE_INSTRUCTOR,
@@ -61,12 +65,16 @@ export const instructorService = {
       formData.append("name", data.name);
       formData.append("drivingMode", data.drivingMode);
       formData.append("description", data.description);
-      formData.append("link", data.link);
       formData.append("totalDriveUrl", data.totalDriveUrl);
 
       // Only append image if a new one is provided
       if (data.image) {
         formData.append("image", data.image);
+      }
+
+      // Only append link if it's provided
+      if (data.link) {
+        formData.append("link", data.link);
       }
 
       const response = await apiClient.uploadFormData<Instructor>(
