@@ -32,9 +32,12 @@ export const createInstructorSchema = z.object({
     .union([z.string().url("Please enter a valid URL"), z.literal("")])
     .optional(),
   totalDriveUrl: z
-    .string()
-    .min(1, "Total drive URL is required")
-    .url("Please enter a valid URL"),
+    .union([z.string().url("Please enter a valid URL"), z.literal("")])
+    .optional(),
+  // totalDriveUrl: z
+  //   .string()
+  //   .min(1, "Total drive URL is required")
+  //   .url("Please enter a valid URL"),
   image: z
     .instanceof(File, { message: "Please select an image file" })
     .refine(
@@ -68,9 +71,12 @@ export const updateInstructorSchema = z.object({
     .union([z.string().url("Please enter a valid URL"), z.literal("")])
     .optional(),
   totalDriveUrl: z
-    .string()
-    .min(1, "Total drive URL is required")
-    .url("Please enter a valid URL"),
+    .union([z.string().url("Please enter a valid URL"), z.literal("")])
+    .optional(),
+  // totalDriveUrl: z
+  //   .string()
+  //   .min(1, "Total drive URL is required")
+  //   .url("Please enter a valid URL"),
   image: z
     .instanceof(File, { message: "Please select an image file" })
     .refine(

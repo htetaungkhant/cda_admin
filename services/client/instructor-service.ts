@@ -40,11 +40,15 @@ export const instructorService = {
       formData.append("description", data.description);
       formData.append("image", data.image);
       formData.append("noOfBookings", "0"); // Default as specified
-      formData.append("totalDriveUrl", data.totalDriveUrl);
 
       // Only append link if it's provided
       if (data.link) {
         formData.append("link", data.link);
+      }
+
+      // Only append totalDriveUrl if it's provided
+      if (data.totalDriveUrl) {
+        formData.append("totalDriveUrl", data.totalDriveUrl);
       }
 
       const response = await apiClient.uploadFormData<Instructor>(
@@ -65,7 +69,6 @@ export const instructorService = {
       formData.append("name", data.name);
       formData.append("drivingMode", data.drivingMode);
       formData.append("description", data.description);
-      formData.append("totalDriveUrl", data.totalDriveUrl);
 
       // Only append image if a new one is provided
       if (data.image) {
@@ -75,6 +78,11 @@ export const instructorService = {
       // Only append link if it's provided
       if (data.link) {
         formData.append("link", data.link);
+      }
+
+      // Only append totalDriveUrl if it's provided
+      if (data.totalDriveUrl) {
+        formData.append("totalDriveUrl", data.totalDriveUrl);
       }
 
       const response = await apiClient.uploadFormData<Instructor>(
