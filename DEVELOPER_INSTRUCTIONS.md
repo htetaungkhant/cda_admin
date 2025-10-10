@@ -410,32 +410,37 @@ app/
 ├── (dashboard)/           # Protected route group
 │   ├── layout.tsx         # Server Component layout with data fetching
 │   ├── bookings/
-│   │   └── page.tsx      # Server Component bookings page
+│   │   ├── page.tsx      # Server Component bookings page with SSR
+│   │   └── (components)/  # Page-specific components (route group)
+│   │       └── BookingTable.tsx      # Client Component for booking table
 │   ├── contact/
-│   │   └── page.tsx      # Server Component contact page
+│   │   ├── page.tsx      # Server Component contact page with SSR
+│   │   └── (components)/  # Page-specific components (route group)
+│   │       └── ContactUsTable.tsx    # Client Component for contact table
 │   ├── courses/
 │   │   ├── page.tsx      # Server Component course list with SSR
 │   │   ├── (components)/  # Page-specific components (route group)
-│   │   │   ├── course-grid.tsx        # Client Component for course display
-│   │   │   ├── courses-list.tsx       # Client Component for course list
-│   │   │   ├── create-course-form.tsx # Client Component for course creation
-│   │   │   ├── delete-course-dialog.tsx # Client Component for deletion
-│   │   │   └── course-filter.tsx      # Client Component for filtering
+│   │   │   ├── course-filter.tsx         # Client Component for filtering
+│   │   │   ├── course-grid.tsx           # Client Component for course display
+│   │   │   ├── courses-list.tsx          # Client Component for course list
+│   │   │   ├── create-course-form.tsx    # Client Component for course creation
+│   │   │   ├── delete-course-dialog.tsx  # Client Component for deletion
+│   │   │   └── edit-course-form.tsx      # Client Component for course editing
 │   │   ├── [id]/
 │   │   │   └── page.tsx  # Dynamic Server Component with SSR
 │   │   └── create/
-│   │       └── page.tsx  # Server Component create course
+│   │       └── page.tsx  # Server Component create course page
 │   ├── instructors/
 │   │   ├── page.tsx      # Server Component instructor list with SSR
 │   │   ├── (components)/ # Page-specific components (route group)
-│   │   │   ├── instructor-list.tsx    # Client Component for instructor list
 │   │   │   ├── instructor-filter.tsx  # Client Component for filtering
-│   │   │   └── instructor-form.tsx    # Client Component for CRUD operations
+│   │   │   ├── instructor-form.tsx    # Client Component for CRUD operations
+│   │   │   └── instructor-list.tsx    # Client Component for instructor list
 │   │   ├── [id]/
-│   │   │   ├── page.tsx  # Dynamic Server Component with SSR
+│   │   │   ├── page.tsx      # Dynamic Server Component with SSR
 │   │   │   └── not-found.tsx # 404 for missing instructors
 │   │   └── create/
-│   │       └── page.tsx  # Server Component create instructor
+│   │       └── page.tsx  # Server Component create instructor page
 │   └── welcome/
 │       └── page.tsx      # Server Component welcome dashboard
 ├── api/                   # API routes and proxy
@@ -448,51 +453,61 @@ app/
 │       └── login-form.tsx # Client Component login form
 ├── globals.css
 ├── layout.tsx            # Root Server Component layout with providers
-├── loading.tsx           # Global loading UI for Suspense
-├── error.tsx            # Global error boundary
-├── not-found.tsx        # 404 page with SSR
 └── page.tsx             # Home page Server Component (redirects to welcome)
 
 components/
 ├── ui/                   # Shadcn UI components (Server Components when possible)
-│   ├── button.tsx       # Server Component by default
-│   ├── card.tsx        # Server Component by default
-│   ├── input.tsx       # Client Component (interactive)
-│   ├── form.tsx        # Client Component (interactive)
-│   ├── alert-dialog.tsx # Client Component (interactive)
-│   ├── skeleton.tsx    # Server Component loading states
-│   ├── pagination.tsx  # Client Component (interactive)
-│   ├── sonner.tsx      # Client Component (toast notifications)
-│   └── error-display.tsx # Error display component
-├── server/              # Server-only components (shared across pages)
+│   ├── alert-dialog.tsx  # Client Component (interactive)
+│   ├── alert.tsx         # Server Component by default
+│   ├── button.tsx        # Server Component by default
+│   ├── card.tsx          # Server Component by default
+│   ├── combobox.tsx      # Client Component (interactive)
+│   ├── command.tsx       # Client Component (interactive)
+│   ├── dialog.tsx        # Client Component (interactive)
+│   ├── error-display.tsx # Error display component
+│   ├── form.tsx          # Client Component (interactive)
+│   ├── input.tsx         # Client Component (interactive)
+│   ├── label.tsx         # Server Component by default
+│   ├── pagination.tsx    # Client Component (interactive)
+│   ├── popover.tsx       # Client Component (interactive)
+│   ├── radio-group.tsx   # Client Component (interactive)
+│   ├── select.tsx        # Client Component (interactive)
+│   ├── separator.tsx     # Server Component by default
+│   ├── skeleton.tsx      # Server Component loading states
+│   ├── sonner.tsx        # Client Component (toast notifications)
+│   ├── table.tsx         # Server Component by default
+│   └── textarea.tsx      # Client Component (interactive)
+├── server/               # Server-only components (shared across pages)
 │   └── server-welcome-content.tsx # Server Component for welcome content
-├── client/              # Client-only components (shared across pages)
+├── client/               # Client-only components (shared across pages)
 │   ├── client-welcome-wrapper.tsx # Client wrapper for welcome
-│   ├── header.tsx              # Client Component header with interactions
-│   ├── sidebar.tsx             # Client Component navigation sidebar
-│   ├── protected-route.tsx     # Client Component route protection
-│   └── token-monitor.tsx       # Client Component auth monitoring
-├── features/            # Feature-specific components (currently empty)
-└── forms/              # Form compositions (currently empty)
+│   ├── header.tsx                 # Client Component header with interactions
+│   ├── protected-route.tsx        # Client Component route protection
+│   ├── sidebar.tsx                # Client Component navigation sidebar
+│   └── token-monitor.tsx          # Client Component auth monitoring
+├── features/             # Feature-specific components (currently empty)
+└── forms/                # Form compositions (currently empty)
 
 # Page-specific components use (components) folders:
-# app/(dashboard)/instructors/(components)/ - InstructorList, InstructorFilter, InstructorForm
-# app/(dashboard)/courses/(components)/ - CourseGrid, CoursesList, CreateCourseForm, DeleteCourseDialog, CourseFilter
-# app/login/(components)/ - LoginForm
+# app/(dashboard)/instructors/(components)/ - instructor-list.tsx, instructor-filter.tsx, instructor-form.tsx
+# app/(dashboard)/courses/(components)/ - course-grid.tsx, courses-list.tsx, create-course-form.tsx, 
+#                                          delete-course-dialog.tsx, edit-course-form.tsx, course-filter.tsx
+# app/(dashboard)/bookings/(components)/ - BookingTable.tsx
+# app/(dashboard)/contact/(components)/ - ContactUsTable.tsx
+# app/login/(components)/ - login-form.tsx
 # These are co-located with their pages and not shared globally
 
 lib/
 ├── server/             # Server-only utilities
-│   ├── env.ts         # Server-only environment validation
-│   └── server-auth.ts # Server-side authentication utilities
-├── client/            # Client-only utilities
+│   ├── env.ts          # Server-only environment validation (API_HOST, API_KEY)
+│   └── server-auth.ts  # Server-side authentication utilities
+├── client/             # Client-only utilities
 │   └── token-storage.ts # Client-side token storage
-├── shared/            # Shared utilities (isomorphic)
-│   ├── utils.ts      # General utilities
-│   ├── validations.ts # Zod schemas
-│   ├── constants.ts  # App constants
-│   └── env.ts        # Public environment validation
-└── env.ts            # DEPRECATED - Use lib/shared/env.ts
+└── shared/             # Shared utilities (isomorphic)
+    ├── utils.ts        # General utilities (cn helper, etc.)
+    ├── validations.ts  # Zod schemas for forms
+    ├── constants.ts    # App constants (API_ENDPOINTS, AUTH_CONFIG)
+    └── env.ts          # Public environment validation (NEXT_PUBLIC_API_URL)
 
 hooks/                 # Client-side hooks only
 └── use-auth.tsx      # Authentication context and hooks
@@ -500,20 +515,27 @@ hooks/                 # Client-side hooks only
 types/                 # Shared exported types only
 ├── api.ts           # Shared API type definitions exported across modules
 ├── auth.ts          # Shared authentication types exported across modules
-├── course.ts        # Course-related types
-├── instructor.ts    # Instructor-related types
-└── global.ts        # Global type definitions used throughout the app
+├── course.ts        # Course-related types (Course, CourseCategory)
+├── instructor.ts    # Instructor-related types (Instructor, InstructorImage)
+├── booking.ts       # Booking-related types
+├── contact.ts       # Contact/inquiry-related types
+└── global.ts        # Global type definitions (DrivingMode, etc.)
                      # Note: Local types should remain in their respective files
 
 services/
 ├── server/          # Server-side services (SSR data fetching)
-│   ├── course-service.ts      # Server-side course operations (client-safe)
-│   └── instructor-service.ts  # Server-side instructor operations (SSR with cookies)
+│   ├── course-service.ts      # Server-side course operations with SSR
+│   ├── instructor-service.ts  # Server-side instructor operations (SSR with cookies)
+│   ├── booking-service.ts     # Server-side booking operations with SSR
+│   └── contact-service.ts     # Server-side contact/inquiry operations with SSR
 ├── client/          # Client-side services (browser operations)
-│   ├── api-client.ts         # HTTP client with proxy integration
-│   └── instructor-service.ts # Client-side instructor CRUD operations
+│   ├── api-client.ts          # HTTP client with proxy integration
+│   ├── instructor-service.ts  # Client-side instructor CRUD operations
+│   ├── course-service.ts      # Client-side course CRUD operations
+│   ├── booking-service.ts     # Client-side booking operations
+│   └── contact-service.ts     # Client-side contact/inquiry operations
 └── shared/          # Shared services (isomorphic)
-    └── auth-service.ts       # Authentication service logic
+    └── auth-service.ts        # Authentication service logic
 
 providers/           # React context providers
 └── client-providers.tsx      # Auth and other client providers
@@ -931,10 +953,23 @@ const publicEnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });
 
-export const env = publicEnvSchema.parse({
-  NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
-  NODE_ENV: process.env.NODE_ENV,
-});
+function getPublicEnv() {
+  try {
+    return publicEnvSchema.parse({
+      NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
+      NODE_ENV: process.env.NODE_ENV,
+    });
+  } catch (error) {
+    console.error("Environment configuration error:", error);
+    // Fallback for development
+    return {
+      NEXT_PUBLIC_API_URL: "https://your-api-domain.com",
+      NODE_ENV: "development" as const,
+    };
+  }
+}
+
+export const env = getPublicEnv();
 
 // lib/server/env.ts - Server-only environment variables
 import { z } from "zod";
@@ -944,10 +979,14 @@ const serverEnvSchema = z.object({
   API_KEY: z.string().min(1, "API key is required"),
 });
 
-export const serverEnv = serverEnvSchema.parse({
-  API_HOST: process.env.API_HOST,
-  API_KEY: process.env.API_KEY,
-});
+export function getServerEnv() {
+  return serverEnvSchema.parse({
+    API_HOST: process.env.API_HOST,
+    API_KEY: process.env.API_KEY,
+  });
+}
+
+export const serverEnv = getServerEnv();
 
 // .env.local configuration
 NEXT_PUBLIC_API_URL=/api/proxy  # Public - points to proxy
@@ -2914,12 +2953,12 @@ Following these instructions will ensure you build high-quality, secure, perform
 ### Design & Development Checklist
 
 #### Before Starting Development:
-- [ ] Configure ESLint for import ordering enforcement
-- [ ] Install and configure Shadcn UI (`npx shadcn-ui@latest init`)
-- [ ] Add essential Shadcn components (button, card, input, form, etc.)
+- [ ] Configure ESLint for import ordering enforcement (already configured)
+- [ ] Install and configure Shadcn UI (`npx shadcn@latest init`)
+- [ ] Add essential Shadcn components (already installed: button, card, input, form, etc.)
 - [ ] Plan SSR vs Client Component architecture
 - [ ] Define design system tokens extending Shadcn's CSS variables
-- [ ] Plan responsive breakpoints and layouts
+- [ ] Plan responsive breakpoints and layouts (Tailwind configured with 4.x)
 - [ ] Set up accessibility testing tools
 
 #### During Development:
@@ -2994,20 +3033,50 @@ module.exports = {
 
 ### Shadcn UI Component Usage Priority
 
-1. **Always use first**: Button, Card, Input, Form, Badge, Alert, Skeleton
-2. **For data display**: Table, Sheet, Dialog, Dropdown Menu
-3. **For navigation**: Navigation Menu, Breadcrumb, Pagination
-4. **For feedback**: Toast, Progress, Alert Dialog
-5. **For layout**: Separator, Aspect Ratio, Scroll Area
+1. **Always use first**: Button, Card, Input, Form, Label, Alert, Skeleton
+2. **For data display**: Table, Dialog, Combobox, Select
+3. **For navigation**: Pagination
+4. **For feedback**: Toast (Sonner), Alert Dialog
+5. **For layout**: Separator, Popover
+6. **For forms**: Radio Group, Textarea, Command
+
+**Currently Installed Shadcn Components (components/ui/):**
+- alert-dialog.tsx, alert.tsx, button.tsx, card.tsx
+- combobox.tsx, command.tsx, dialog.tsx
+- error-display.tsx (custom), form.tsx, input.tsx, label.tsx
+- pagination.tsx, popover.tsx, radio-group.tsx, select.tsx
+- separator.tsx, skeleton.tsx, sonner.tsx, table.tsx, textarea.tsx
+
+**Project Dependencies (from package.json):**
+- Next.js 15.4.4 with React 19.1.0
+- Tailwind CSS 4.x with tw-animate-css
+- Radix UI primitives (@radix-ui/react-*)
+- React Hook Form with Zod validation (@hookform/resolvers, zod)
+- Lucide React for icons
+- TanStack React Table for data tables
+- Sonner for toast notifications
+- class-variance-authority for variant handling
 
 ### Final Development Principles
 
 Remember: **Code is read more often than it's written, interfaces are used more often than they're built, and SSR provides the best foundation for performance and SEO.** 
 
 **Key Mantras:**
-- Import organization is non-negotiable
+- Import organization is non-negotiable (enforced via ESLint Flat Config)
 - Server Components by default, Client Components by necessity
 - SSR-first for better performance and user experience
 - Shadcn UI for consistent, accessible interfaces
+- Tailwind CSS 4.x for modern styling with PostCSS
+
+**Technology Stack Summary:**
+- **Framework**: Next.js 15.4.4 (App Router with React 19.1.0)
+- **Styling**: Tailwind CSS 4.x + Shadcn UI + tw-animate-css
+- **Forms**: React Hook Form + Zod validation
+- **State**: React Context API (AuthProvider)
+- **HTTP**: Custom API client with proxy pattern
+- **Icons**: Lucide React
+- **Tables**: TanStack React Table
+- **Notifications**: Sonner (toast)
+- **Type Safety**: TypeScript 5.x with strict mode
 
 Write code that your future self and your team will thank you for, create interfaces that users will love to interact with, and build applications that perform exceptionally well from the first page load through SSR optimization.
